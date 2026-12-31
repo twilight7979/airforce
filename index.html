@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Google Identity Services (OAuth Client ID 자동 로그인용) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     body {
       font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -1348,6 +1350,7 @@
     import {
       getAuth,
       GoogleAuthProvider,
+      signInWithCredential,
       signInWithPopup,
       signOut,
       signInWithCustomToken,
@@ -1361,6 +1364,7 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    const GOOGLE_CLIENT_ID = '172231235303-23fmf8jop41ln0et0n1iiojjprum6v6a.apps.googleusercontent.com';
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     let app, auth, db;
     let currentUser = null;
@@ -1491,6 +1495,9 @@
     window.handleGoogleLogout = async function () {
       if (!auth) return;
       try {
+        if (window.google?.accounts?.id) {
+          window.google.accounts.id.disableAutoSelect();
+        }
         if (unsubscribeSnapshot) {
           unsubscribeSnapshot();
           unsubscribeSnapshot = null;
@@ -1504,6 +1511,32 @@
         showToast('로그아웃에 실패했습니다.');
       }
     };
+
+    function initGoogleOneTap() {
+      if (!window.google?.accounts?.id) {
+        setTimeout(initGoogleOneTap, 300);
+        return;
+      }
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        auto_select: true,
+        cancel_on_tap_outside: false,
+        callback: async (response) => {
+          if (!response?.credential || !auth) return;
+          try {
+            const credential = GoogleAuthProvider.credential(response.credential);
+            await signInWithCredential(auth, credential);
+            showToast('Google 계정으로 자동 로그인되었습니다!');
+          } catch (err) {
+            console.error('Google One Tap sign-in error:', err);
+          }
+        }
+      });
+      // 이미 Google 계정으로 로그인되어 있지 않은 경우에만 자동 로그인(One Tap) 프롬프트 실행
+      if (!auth?.currentUser || auth.currentUser.isAnonymous) {
+        window.google.accounts.id.prompt();
+      }
+    }
 
     async function initCloud() {
       if (typeof __firebase_config === 'undefined') {
@@ -1529,6 +1562,9 @@
         } else {
           await signInAnonymously(auth);
         }
+
+        // Google OAuth 클라이언트 ID 기반 자동 로그인 초기화
+        initGoogleOneTap();
       } catch (err) {
         console.error('Firebase init error:', err);
         setSyncStatus('error', '연결 실패');
