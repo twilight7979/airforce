@@ -261,7 +261,13 @@
             <h2 class="text-base font-bold text-slate-900">성과제 생성 일정 (총 15회)</h2>
             <p id="seongNextDDayLine" class="text-xs font-semibold text-indigo-600 mt-0.5">다음 성과제 D-Day 확인 중</p>
           </div>
-          <span id="seongSummaryBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">사용 0 / 총 15</span>
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="hideUsedSeongToggle" onchange="renderManageTab()" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span>사용 완료 숨기기</span>
+            </label>
+            <span id="seongSummaryBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">사용 0 / 총 15</span>
+          </div>
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -450,7 +456,7 @@
     function createDefaultData() {
       return {
         settings: {
-          meritThreshold: 10,
+          meritThreshold: 15,
           autoConvertMerit: false
         },
         events: {},       // { 'YYYY-MM-DD': { type, note, rank?, seongCycle?, rewardId? } }
@@ -591,16 +597,21 @@
         const endA = blocks[i][blocks[i].length - 1];
         const startB = blocks[i + 1][0];
         const gap = diffDays(endA, startB) - 1;
+        let hasGapDay = false; // 일정이 없는 일반 근무/복귀일이 있으면 분리된 성과제로 판단
         let hasLeave = false;
         for (let step = 1; step <= gap; step++) {
           const mid = addDays(endA, step);
           const ev = data.events[mid];
-          if (ev && (ev.type === 'yeonga' || ev.type === 'posang')) {
+          if (!ev) {
+            hasGapDay = true;
+            break;
+          }
+          if (ev.type === 'yeonga' || ev.type === 'posang') {
             hasLeave = true;
             break;
           }
         }
-        if (!hasLeave) {
+        if (!hasGapDay && !hasLeave) {
           warnings.push(`⚠️ <strong>${endA}</strong> ~ <strong>${startB}</strong> 성과제 사이에 연가 또는 포상이 최소 1일 필요합니다.`);
         }
       }
@@ -814,20 +825,32 @@
       document.getElementById('meritLogList').innerHTML = data.meritLogs.length
         ? data.meritLogs.map(x => `
             <div class="flex items-center justify-between px-3 py-2 text-xs">
-              <div><span class="font-bold ${x.points >= 0 ? 'text-amber-700' : 'text-rose-600'}">${x.points >= 0 ? `+${x.points}` : x.points}점</span> <span class="text-slate-700 ml-1">${x.reason}</span> <span class="text-[10px] text-slate-400">(${x.date})</span></div>
-              <button onclick="deleteMerit('${x.id}')" class="text-rose-500 hover:text-rose-700 font-semibold cursor-pointer">삭제</button>
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono text-[11px] text-slate-400 shrink-0">${x.date || ''}</span>
+                <span class="font-medium text-slate-700 truncate">${x.reason || ''}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-bold ${Number(x.points) >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${Number(x.points) >= 0 ? '+' : ''}${x.points}점</span>
+                <button onclick="deleteMerit('${x.id}')" class="text-slate-400 hover:text-rose-600 font-bold cursor-pointer">✕</button>
+              </div>
             </div>
           `).join('')
-        : `<div class="p-3 text-xs text-slate-400 text-center">등록된 가점·마일리지 내역이 없습니다.</div>`;
+        : `<div class="p-4 text-center text-xs text-slate-400">등록된 가점·마일리지 내역이 없습니다.</div>`;
 
-      // 개별 포상 목록 테이블
-      document.getElementById('rewardTableBody').innerHTML = data.rewards.length
-        ? data.rewards.map(r => `
-            <tr>
+      // 개별 포상 목록 테이블 (만료일 오름차순 정렬, 미입력 항목은 하단 배치)
+      const sortedRewards = [...data.rewards].sort((a, b) => {
+        const expA = a.expiryDate || '9999-99-99';
+        const expB = b.expiryDate || '9999-99-99';
+        if (expA !== expB) return expA.localeCompare(expB);
+        return (a.earnedDate || '9999-99-99').localeCompare(b.earnedDate || '9999-99-99');
+      });
+      document.getElementById('rewardTableBody').innerHTML = sortedRewards.length
+        ? sortedRewards.map(r => `
+            <tr class="${r.useDate ? 'bg-emerald-50/60' : ''}">
               <td class="px-3 py-2 font-semibold text-slate-800">${r.source}</td>
-              <td class="px-3 py-2"><input type="date" value="${r.earnedDate || ''}" onchange="updateRewardField('${r.id}','earnedDate',this.value)" class="px-2 py-1 border border-slate-200 rounded-lg text-[11px]" /></td>
-              <td class="px-3 py-2"><input type="date" value="${r.expiryDate || ''}" onchange="updateRewardField('${r.id}','expiryDate',this.value)" class="px-2 py-1 border border-slate-200 rounded-lg text-[11px]" /></td>
-              <td class="px-3 py-2"><input type="date" value="${r.useDate || ''}" onchange="updateRewardField('${r.id}','useDate',this.value)" class="px-2 py-1 border border-slate-200 rounded-lg text-[11px]" /></td>
+              <td class="px-3 py-2"><input type="date" value="${r.earnedDate || ''}" onchange="updateRewardField('${r.id}','earnedDate',this.value)" class="px-2 py-1 border border-slate-200 rounded-lg text-[11px] bg-white" /></td>
+              <td class="px-3 py-2"><input type="date" value="${r.expiryDate || ''}" onchange="updateRewardField('${r.id}','expiryDate',this.value)" class="px-2 py-1 border border-slate-200 rounded-lg text-[11px] bg-white" /></td>
+              <td class="px-3 py-2"><input type="date" value="${r.useDate || ''}" onchange="updateRewardField('${r.id}','useDate',this.value)" class="px-2 py-1 border border-slate-200 rounded-lg text-[11px] bg-white" /></td>
               <td class="px-3 py-2 text-center">
                 ${r.useDate ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">사용</span>` : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">미사용</span>`}
               </td>
@@ -841,25 +864,29 @@
       const usedCount = cycles.filter(c => c.used).length;
       const nextSeong = getNextSeongInfo();
       const todayStr = getTodayStr();
+      const hideUsed = document.getElementById('hideUsedSeongToggle')?.checked;
+      const visibleCycles = hideUsed ? cycles.filter(c => !c.used) : cycles;
       document.getElementById('seongSummaryBadge').textContent = `사용 ${usedCount} / 총 15회`;
       document.getElementById('seongNextDDayLine').textContent = nextSeong.label;
-      document.getElementById('seongCycleTableBody').innerHTML = cycles.map(c => {
-        const diff = diffDays(todayStr, c.genDate);
-        const dDayBadge = diff < 0
-          ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-semibold">생성완료</span>`
-          : diff === 0
-            ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">D-Day!</span>`
-            : `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">D-${diff}</span>`;
-        return `
-        <tr class="${c.used ? 'bg-indigo-50/40' : ''}">
-          <td class="px-3 py-2 font-bold text-slate-900">#${c.cycle}</td>
-          <td class="px-3 py-2 font-mono text-slate-700">${c.genDate} ${dDayBadge}</td>
-          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.cycle === 15 ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}">${c.type}</span></td>
-          <td class="px-3 py-2">${c.used ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">사용됨</span>` : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">사용 가능</span>`}</td>
-          <td class="px-3 py-2 font-mono text-[11px] text-slate-600">${c.used && c.extendedRange ? (c.extendedRange.start === c.extendedRange.end ? c.extendedRange.start : `${c.extendedRange.start} ~ ${c.extendedRange.end} (${c.extendedRange.days}일)`) : '-'}</td>
-        </tr>
-      `;
-      }).join('');
+      document.getElementById('seongCycleTableBody').innerHTML = visibleCycles.length
+        ? visibleCycles.map(c => {
+            const diff = diffDays(todayStr, c.genDate);
+            const dDayBadge = diff < 0
+              ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-semibold">생성완료</span>`
+              : diff === 0
+                ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">D-Day!</span>`
+                : `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">D-${diff}</span>`;
+            return `
+            <tr class="${c.used ? 'bg-indigo-50/40' : ''}">
+              <td class="px-3 py-2 font-bold text-slate-900">#${c.cycle}</td>
+              <td class="px-3 py-2 font-mono text-slate-700">${c.genDate} ${dDayBadge}</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.cycle === 15 ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}">${c.type}</span></td>
+              <td class="px-3 py-2">${c.used ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">사용됨</span>` : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">사용 가능</span>`}</td>
+              <td class="px-3 py-2 font-mono text-[11px] text-slate-600">${c.used && c.extendedRange ? (c.extendedRange.start === c.extendedRange.end ? c.extendedRange.start : `${c.extendedRange.start} ~ ${c.extendedRange.end} (${c.extendedRange.days}일)`) : '-'}</td>
+            </tr>
+          `;
+          }).join('')
+        : `<tr><td colspan="5" class="px-3 py-6 text-center text-xs text-slate-400">남은 미사용 성과제가 없습니다.</td></tr>`;
     }
 
     function renderBackupTab() {
@@ -1073,9 +1100,13 @@
 
       const cycleSel = document.getElementById('evSeongCycle');
       const cycles = getSeongCycles();
-      cycleSel.innerHTML = cycles.map(c =>
-        `<option value="${c.cycle}" ${Number(existing?.seongCycle) === c.cycle ? 'selected' : ''}>#${c.cycle} (${c.genDate} · ${c.type})${c.used ? ' - 사용됨' : ''}</option>`
-      ).join('');
+      const existingCycle = Number(existing?.seongCycle);
+      const selectableCycles = cycles.filter(c => !c.used || c.cycle === existingCycle);
+      cycleSel.innerHTML = selectableCycles.length
+        ? selectableCycles.map(c =>
+            `<option value="${c.cycle}" ${existingCycle === c.cycle ? 'selected' : ''}>#${c.cycle} (${c.genDate} · ${c.type})${c.cycle === existingCycle ? ' - 현재 연결됨' : ''}</option>`
+          ).join('')
+        : `<option value="">사용 가능한 성과제가 없습니다</option>`;
 
       if (existing) {
         document.getElementById('evType').value = existing.type;
@@ -1149,6 +1180,11 @@
         return;
       }
 
+      if (type === 'seong' && !seongCycle) {
+        showToast('사용 가능한 성과제 회차가 없습니다.');
+        return;
+      }
+
       let cur = start;
       let count = 0;
       while (cur <= end && count < 120) {
@@ -1164,8 +1200,10 @@
           if (type === 'yeonga') obj.rank = rank;
           if (type === 'seong') obj.seongCycle = seongCycle;
           if (type === 'posang') {
-            // 미사용 포상 객체 자동 연결
-            const avail = data.rewards.find(r => !r.useDate);
+            // 미사용 포상 중 만료일이 가장 빠른 객체부터 자동 연결
+            const avail = [...data.rewards]
+              .filter(r => !r.useDate)
+              .sort((a, b) => (a.expiryDate || '9999-99-99').localeCompare(b.expiryDate || '9999-99-99'))[0];
             if (avail) {
               avail.useDate = cur;
               obj.rewardId = avail.id;
@@ -1198,7 +1236,7 @@
     // 가점 / 포상 / 마일리지 핸들러
     // -------------------------------------------------------------------------
     function saveSettings() {
-      data.settings.meritThreshold = Math.max(1, Number(document.getElementById('meritThresholdInput').value) || 10);
+      data.settings.meritThreshold = Math.max(1, Number(document.getElementById('meritThresholdInput').value) || 15);
       data.settings.autoConvertMerit = document.getElementById('autoConvertToggle').checked;
       saveData();
       renderAll();
@@ -1266,7 +1304,7 @@
       if (!rw) return;
       rw[field] = val;
       saveData();
-      renderKPIs();
+      renderAll();
     }
 
     function deleteReward(id) {
