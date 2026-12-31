@@ -1477,23 +1477,31 @@
     };
 
     window.handleGoogleLogin = async function () {
-      if (!auth) {
-        showToast('클라우드 설정을 찾을 수 없습니다.');
+      if (auth) {
+        try {
+          const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          await signInWithPopup(auth, provider);
+          showToast('Google 계정으로 로그인되었습니다! 실시간 동기화가 시작됩니다.');
+          return;
+        } catch (err) {
+          console.error('Firebase Google login error:', err);
+        }
+      }
+
+      // Firebase 설정이 없는 환경에서는 Google OAuth Client ID(GIS)로 직접 로그인
+      if (!window.google?.accounts?.id) {
+        showToast('Google 로그인 스크립트를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.');
         return;
       }
-      try {
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        await signInWithPopup(auth, provider);
-        showToast('Google 계정으로 로그인되었습니다! 실시간 동기화가 시작됩니다.');
-      } catch (err) {
-        console.error('Google login error:', err);
-        showToast('Google 로그인에 실패했습니다. (팝업 차단을 확인해 주세요)');
-      }
+      window.google.accounts.id.prompt((notification) => {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+          showToast('브라우저 팝업/서드파티 쿠키 설정 또는 승인된 원본 주소를 확인해 주세요.');
+        }
+      });
     };
 
     window.handleGoogleLogout = async function () {
-      if (!auth) return;
       try {
         if (window.google?.accounts?.id) {
           window.google.accounts.id.disableAutoSelect();
@@ -1502,7 +1510,9 @@
           unsubscribeSnapshot();
           unsubscribeSnapshot = null;
         }
-        await signOut(auth);
+        if (auth) {
+          await signOut(auth);
+        }
         currentUser = null;
         updateAuthUI(null);
         showToast('로그아웃되었습니다. (로컬 모드로 전환)');
@@ -1511,6 +1521,18 @@
         showToast('로그아웃에 실패했습니다.');
       }
     };
+
+    function parseJwtPayload(token) {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      return JSON.parse(jsonPayload);
+    }
 
     function initGoogleOneTap() {
       if (!window.google?.accounts?.id) {
@@ -1522,23 +1544,47 @@
         auto_select: true,
         cancel_on_tap_outside: false,
         callback: async (response) => {
-          if (!response?.credential || !auth) return;
+          if (!response?.credential) return;
+
+          if (auth) {
+            try {
+              const credential = GoogleAuthProvider.credential(response.credential);
+              await signInWithCredential(auth, credential);
+              showToast('Google 계정으로 자동 로그인되었습니다!');
+              return;
+            } catch (err) {
+              console.error('Google One Tap Firebase sign-in error:', err);
+            }
+          }
+
+          // Firebase가 없을 때도 Google 프로필을 파싱해 로그인 UI 표시
           try {
-            const credential = GoogleAuthProvider.credential(response.credential);
-            await signInWithCredential(auth, credential);
-            showToast('Google 계정으로 자동 로그인되었습니다!');
+            const payload = parseJwtPayload(response.credential);
+            currentUser = {
+              uid: payload.sub,
+              displayName: payload.name || payload.email,
+              email: payload.email,
+              photoURL: payload.picture,
+              isAnonymous: false
+            };
+            updateAuthUI(currentUser);
+            setSyncStatus('local', 'Google 로그인 (로컬 저장)');
+            showToast(`${currentUser.displayName}님으로 로그인되었습니다!`);
           } catch (err) {
-            console.error('Google One Tap sign-in error:', err);
+            console.error('Google credential parse error:', err);
           }
         }
       });
       // 이미 Google 계정으로 로그인되어 있지 않은 경우에만 자동 로그인(One Tap) 프롬프트 실행
-      if (!auth?.currentUser || auth.currentUser.isAnonymous) {
+      if (!currentUser || currentUser.isAnonymous) {
         window.google.accounts.id.prompt();
       }
     }
 
     async function initCloud() {
+      // Google OAuth 클라이언트 ID 기반 자동 로그인은 환경과 무관하게 항상 초기화
+      initGoogleOneTap();
+
       if (typeof __firebase_config === 'undefined') {
         setSyncStatus('local', '로컬 모드');
         return;
@@ -1562,9 +1608,6 @@
         } else {
           await signInAnonymously(auth);
         }
-
-        // Google OAuth 클라이언트 ID 기반 자동 로그인 초기화
-        initGoogleOneTap();
       } catch (err) {
         console.error('Firebase init error:', err);
         setSyncStatus('error', '연결 실패');
