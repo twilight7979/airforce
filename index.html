@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>대구공항 주야비비 휴가 달력 &amp; 성과제·연가·포상 관리</title>
+  <title>아카시아에서 살아남기</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans KR -->
@@ -18,6 +18,16 @@
       background-color: #f8fafc;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+    /* 모바일에서 input/select 포커스 시 자동 확대 방지 및 가독성 확보 */
+    @media (max-width: 639px) {
+      input[type="text"],
+      input[type="number"],
+      input[type="date"],
+      select {
+        font-size: 14px !important;
+      }
     }
     .cal-grid {
       display: grid;
@@ -50,7 +60,7 @@
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">대구공항 휴가 달력</h1>
+                <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">아카시아에서 살아남기</h1>
                 <span class="hidden sm:inline-block px-2 py-0.5 text-[11px] font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-100">주·야1·야2·비1·비2</span>
               </div>
               <p class="hidden sm:block text-[11px] text-slate-500">성과제 15회 · 계급별 연가(28일) · 가점·마일리지 통합 관리</p>
@@ -93,14 +103,20 @@
 
         <!-- 탭 내비게이션 -->
         <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 w-full sm:w-auto sm:order-2">
-          <button onclick="switchTab('calendar')" id="tabBtn-calendar" class="flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
+          <button onclick="switchTab('calendar')" id="tabBtn-calendar" class="flex-1 sm:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
             달력
           </button>
-          <button onclick="switchTab('manage')" id="tabBtn-manage" class="flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
-            <span class="sm:hidden">자원 관리</span><span class="hidden sm:inline">성과제·연가·포상 관리</span>
+          <button onclick="switchTab('manage')" id="tabBtn-manage" class="flex-1 sm:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
+            <span class="sm:hidden">자원</span><span class="hidden sm:inline">성과제·연가·포상 관리</span>
           </button>
-          <button onclick="switchTab('backup')" id="tabBtn-backup" class="flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
-            목록·백업
+          <button onclick="switchTab('bus')" id="tabBtn-bus" class="flex-1 sm:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
+            <span class="sm:hidden">버스</span><span class="hidden sm:inline">순환버스</span>
+          </button>
+          <button onclick="switchTab('nasaka')" id="tabBtn-nasaka" class="flex-1 sm:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
+            나사카
+          </button>
+          <button onclick="switchTab('backup')" id="tabBtn-backup" class="flex-1 sm:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
+            <span class="sm:hidden">백업</span><span class="hidden sm:inline">목록·백업</span>
           </button>
         </nav>
       </div>
@@ -108,177 +124,166 @@
   </header>
 
   <!-- 메인 컨테이너 -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-3 sm:mt-5 space-y-3.5 sm:space-y-5">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-3 sm:mt-5 space-y-4 sm:space-y-5">
 
     <!-- 상단 KPI 요약 카드 -->
     <section id="kpiCards" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4"></section>
+    <!-- 사용자 지정 D-Day 바 -->
+    <section id="customDDayBar" class="bg-white rounded-2xl border border-slate-200 px-3.5 py-3 shadow-sm flex flex-wrap items-center gap-2"></section>
     <section id="ruleAlertBanner" class="hidden"></section>
 
     <!-- ============================================================ -->
-    <!-- TAB 1: 달력 뷰 (2026-09 ~ 2028-04) -->
+    <!-- TAB 1: 달력 -->
     <!-- ============================================================ -->
     <section id="view-calendar" class="space-y-4">
-      <!-- 컨트롤 바 -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div class="flex items-center justify-between md:justify-start gap-2">
-          <div class="flex items-center gap-1.5">
-            <button onclick="changeMonth(-1)" id="prevMonthBtn" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 active:scale-95 transition cursor-pointer disabled:opacity-30" title="이전 달">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <h2 id="currentMonthLabel" class="text-base sm:text-lg font-extrabold text-slate-900 min-w-[125px] text-center">2026년 12월</h2>
-            <button onclick="changeMonth(1)" id="nextMonthBtn" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 active:scale-95 transition cursor-pointer disabled:opacity-30" title="다음 달">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-5 shadow-sm space-y-3.5 sm:space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="prevMonthBtn" onclick="changeMonth(-1)" class="min-w-[36px] min-h-[36px] px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 disabled:opacity-40 text-slate-700 text-sm font-bold cursor-pointer">◀</button>
+            <h2 id="currentMonthLabel" class="text-base sm:text-lg font-extrabold text-slate-900 min-w-[104px] text-center">2026년 12월</h2>
+            <button id="nextMonthBtn" onclick="changeMonth(1)" class="min-w-[36px] min-h-[36px] px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 disabled:opacity-40 text-slate-700 text-sm font-bold cursor-pointer">▶</button>
+            <button onclick="goToday()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold cursor-pointer">오늘</button>
           </div>
-          <button onclick="goToday()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition cursor-pointer">
-            오늘로
-          </button>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <select id="quickMonthJump" onchange="jumpToMonth(this.value)" class="w-full sm:w-auto min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openEventModal(fmt(viewYear, viewMonth, 1))" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
-            ＋ 휴가·외출 등록
-          </button>
-          <select id="quickMonthJump" onchange="jumpToMonth(this.value)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"></select>
+        <!-- 범례 -->
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold leading-none">
+          <span class="px-2 py-1 rounded-full bg-indigo-600 text-white">성과제</span>
+          <span class="px-2 py-1 rounded-full bg-sky-600 text-white">연가</span>
+          <span class="px-2 py-1 rounded-full bg-emerald-600 text-white">포상</span>
+          <span class="px-2 py-1 rounded-full bg-purple-600 text-white">일반외출</span>
+          <span class="px-2 py-1 rounded-full bg-rose-500 text-white">특별외출</span>
+          <span class="px-2 py-1 rounded-full bg-teal-600 text-white">면회외출</span>
+          <span class="px-2 py-1 rounded-full bg-amber-500 text-white">시험외출</span>
+          <span class="px-2 py-1 rounded-full bg-yellow-100 text-yellow-800 border border-yellow-300">✨성과제 생성일</span>
         </div>
-      </div>
 
-      <!-- 범례 -->
-      <div class="flex flex-wrap items-center gap-2 px-1 text-[11px] font-medium text-slate-600">
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">성과제 (2박3일/1일)</span>
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">포상</span>
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">연가 (계급 표시)</span>
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">외출 (시험/일반)</span>
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-50 text-yellow-800 border border-yellow-300">✨성과제 #N 생성일</span>
-      </div>
-
-      <!-- 캘린더 그리드 -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-5 shadow-sm">
-        <div class="cal-grid gap-1 sm:gap-1.5 mb-2">
-          <div class="text-center text-xs font-bold text-rose-500 py-1">일</div>
-          <div class="text-center text-xs font-bold text-slate-500 py-1">월</div>
-          <div class="text-center text-xs font-bold text-slate-500 py-1">화</div>
-          <div class="text-center text-xs font-bold text-slate-500 py-1">수</div>
-          <div class="text-center text-xs font-bold text-slate-500 py-1">목</div>
-          <div class="text-center text-xs font-bold text-slate-500 py-1">금</div>
-          <div class="text-center text-xs font-bold text-blue-500 py-1">토</div>
+        <!-- 요일 헤더 -->
+        <div class="cal-grid gap-1 sm:gap-2 text-center text-xs font-bold pb-1.5 border-b border-slate-100">
+          <div class="text-rose-500">일</div>
+          <div class="text-slate-600">월</div>
+          <div class="text-slate-600">화</div>
+          <div class="text-slate-600">수</div>
+          <div class="text-slate-600">목</div>
+          <div class="text-slate-600">금</div>
+          <div class="text-blue-500">토</div>
         </div>
-        <div id="calendarGrid" class="cal-grid gap-1 sm:gap-1.5"></div>
+
+        <!-- 날짜 그리드 -->
+        <div id="calendarGrid" class="cal-grid gap-1 sm:gap-2"></div>
       </div>
     </section>
 
     <!-- ============================================================ -->
-    <!-- TAB 2: 성과제 · 연가 · 포상/가점/마일리지 관리 -->
+    <!-- TAB 2: 성과제 · 연가 · 포상 · 가점 관리 -->
     <!-- ============================================================ -->
     <section id="view-manage" class="hidden space-y-5">
-
-      <!-- 2-1. 계급별 연가 현황 (28일) -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <!-- 계급별 연가 관리 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-900">계급별 연가 현황 (총 28일)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">달력에서 연가 등록 시 사용할 계급을 선택하면 자동 차감됩니다.</p>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">계급별 연가 관리 (총 28일)</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500">달력에 연가를 등록할 때 선택한 계급에서 자동 차감됩니다.</p>
           </div>
-          <span id="annualTotalBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">잔여 28일</span>
+          <span id="annualTotalBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">전체 잔여 28일 / 28일</span>
         </div>
-        <div id="rankProgressContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        <div id="rankProgressContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- 2-2. 가점·마일리지 통합 관리 → 포상 전환 -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">가점·마일리지 통합 관리</h2>
-            <p class="text-xs text-slate-500 mt-0.5">가점과 마일리지를 하나로 통합 관리하고 포상 1일로 전환합니다.</p>
+      <!-- 가점·마일리지 통합 & 개별 포상 휴가 목록 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <!-- 가점·마일리지 통합 관리 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">가점 · 마일리지 통합</h2>
+              <p class="text-[11px] sm:text-xs text-slate-500">점수를 모아 포상 휴가 1일로 전환합니다.</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] font-semibold text-slate-400">현재 보유</div>
+              <div class="text-lg font-extrabold text-emerald-600"><span id="meritBalanceText">0</span>점</div>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-amber-800">
-            <input type="number" id="meritThresholdInput" min="1" max="100" onchange="saveSettings()" class="w-12 bg-white px-1.5 py-0.5 rounded border border-amber-300 text-center font-bold" />
-            <span>점 = 포상 1일</span>
-          </div>
-        </div>
 
-        <!-- 보유 점수 + 전환 버튼 + 자동전환 토글 -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-          <div>
-            <div class="text-[11px] text-slate-500 font-medium">통합 보유 점수 (가점 + 마일리지)</div>
-            <div class="text-2xl font-extrabold text-slate-900"><span id="meritBalanceText">0</span><span class="text-xs font-semibold text-slate-500 ml-1">점</span></div>
-          </div>
-          <div class="flex flex-col sm:items-end gap-2">
-            <button onclick="convertMeritToReward()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-              포상 1일로 전환
-            </button>
-            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
-              <input type="checkbox" id="autoConvertToggle" onchange="saveSettings()" class="rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
-              <span>기준 달성 시 자동 전환</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold text-slate-600">포상 1일 기준:</span>
+              <input type="number" id="meritThresholdInput" min="1" max="100" value="15" onchange="saveSettings()" class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-center font-bold text-slate-800" />
+              <span class="text-slate-500">점</span>
+            </div>
+            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-600 cursor-pointer">
+              <input type="checkbox" id="autoConvertToggle" onchange="saveSettings()" class="w-4 h-4 rounded border-slate-300 text-emerald-600" />
+              자동 전환
             </label>
           </div>
+
+          <div class="grid grid-cols-12 gap-2">
+            <input type="date" id="meritDateInput" class="col-span-7 sm:col-span-5 px-2.5 py-2.5 sm:py-2 text-xs rounded-xl border border-slate-200 bg-white" />
+            <input type="number" id="meritPointsInput" value="1" class="col-span-5 sm:col-span-3 px-2.5 py-2.5 sm:py-2 text-xs rounded-xl border border-slate-200 text-center font-bold" />
+            <input type="text" id="meritReasonInput" placeholder="사유 (예: 상점, 독후감)" class="col-span-12 sm:col-span-4 px-3 py-2.5 sm:py-2 text-xs rounded-xl border border-slate-200" />
+          </div>
+          <div class="flex gap-2">
+            <button onclick="addMerit()" class="flex-1 py-2.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-xs sm:text-xs font-bold cursor-pointer">점수 추가</button>
+            <button onclick="convertMeritToReward()" class="flex-1 py-2.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs sm:text-xs font-bold cursor-pointer">포상 1일 전환</button>
+          </div>
+
+          <div id="meritLogList" class="max-h-[260px] overflow-y-auto divide-y divide-slate-100 border border-slate-100 rounded-xl bg-slate-50/50"></div>
         </div>
 
-        <!-- 통합 입력 -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input type="date" id="meritDateInput" class="sm:col-span-3 px-2.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          <input type="text" id="meritReasonInput" placeholder="사유 (예: 체력검정, 주말 대타)" class="sm:col-span-5 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          <input type="number" id="meritPointsInput" value="2" class="sm:col-span-2 px-2.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          <button onclick="addMerit()" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">적립/추가</button>
+        <!-- 개별 포상 휴가 목록 -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">개별 포상 휴가 목록 (만료일 순)</h2>
+              <p class="text-[11px] sm:text-xs text-slate-500">달력에 포상 등록 시 만료일이 빠른 항목부터 자동 연결됩니다. <span class="sm:hidden text-slate-400">(← 좌우 스크롤)</span></p>
+            </div>
+            <button onclick="addManualReward()" class="px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer whitespace-nowrap">＋ 포상 1일</button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left whitespace-nowrap">
+              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-3 py-2.5">출처</th>
+                  <th class="px-3 py-2.5">획득일</th>
+                  <th class="px-3 py-2.5">만료일</th>
+                  <th class="px-3 py-2.5">사용일</th>
+                  <th class="px-3 py-2.5 text-center">상태</th>
+                  <th class="px-3 py-2.5 text-right">관리</th>
+                </tr>
+              </thead>
+              <tbody id="rewardTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
         </div>
-
-        <div id="meritLogList" class="max-h-56 overflow-y-auto border border-slate-100 rounded-xl divide-y divide-slate-100 bg-slate-50/60"></div>
       </div>
 
-      <!-- 2-3. 개별 포상 휴가 객체 관리 (발생일 / 만료일 / 사용일 직접 편집) -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <!-- 성과제 15회차 생성 일정 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-900">개별 포상 휴가 목록 (날짜 직접 관리)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">가점에서 전환되거나 직접 추가된 포상 1일 단위 객체의 발생일·만료일·사용일을 수정하세요.</p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">성과제 생성 일정 (총 15회)</h2>
+              <span id="seongSummaryBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">사용 0 / 총 15회</span>
+            </div>
+            <p id="seongNextDDayLine" class="text-xs font-semibold text-indigo-600 mt-1"></p>
           </div>
-          <button onclick="addManualReward()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer self-start sm:self-auto">
-            ＋ 포상 1일 직접 추가
-          </button>
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer py-1">
+            <input type="checkbox" id="hideUsedSeongToggle" onchange="renderManageTab()" class="w-4 h-4 rounded border-slate-300 text-indigo-600" />
+            사용 완료 숨기기
+          </label>
         </div>
-
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-              <tr>
-                <th class="px-3 py-2.5">구분/출처</th>
-                <th class="px-3 py-2.5">발생일</th>
-                <th class="px-3 py-2.5">만료일 (선택)</th>
-                <th class="px-3 py-2.5">사용일 (달력 연동)</th>
-                <th class="px-3 py-2.5 text-center">상태</th>
-                <th class="px-3 py-2.5 text-right">관리</th>
-              </tr>
-            </thead>
-            <tbody id="rewardTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 2-4. 성과제 15회차 생성 일정 -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">성과제 생성 일정 (총 15회)</h2>
-            <p id="seongNextDDayLine" class="text-xs font-semibold text-indigo-600 mt-0.5">다음 성과제 D-Day 확인 중</p>
-          </div>
-          <div class="flex items-center gap-2 self-start sm:self-auto">
-            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
-              <input type="checkbox" id="hideUsedSeongToggle" onchange="renderManageTab()" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span>사용 완료 숨기기</span>
-            </label>
-            <span id="seongSummaryBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">사용 0 / 총 15</span>
-          </div>
-        </div>
-
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-xs text-left whitespace-nowrap">
-            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+            <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
               <tr>
                 <th class="px-3 py-2.5">회차</th>
                 <th class="px-3 py-2.5">생성일</th>
                 <th class="px-3 py-2.5">유형</th>
                 <th class="px-3 py-2.5">상태</th>
-                <th class="px-3 py-2.5">연결된 사용 기간</th>
+                <th class="px-3 py-2.5">사용 기간 (연계 포함)</th>
               </tr>
             </thead>
             <tbody id="seongCycleTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -288,7 +293,191 @@
     </section>
 
     <!-- ============================================================ -->
-    <!-- TAB 3: 목록 · 요약 및 JSON 백업/복원 -->
+    <!-- TAB 3: 대구기지 순환버스 시간표 -->
+    <!-- ============================================================ -->
+    <section id="view-bus" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">🚌 대구기지 순환버스 시간표</h2>
+            <p class="text-xs text-slate-500 mt-0.5">주말·공휴일 자동 판별 · 15초마다 자동 갱신</p>
+          </div>
+          <span id="busTodayTypeBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200"></span>
+        </div>
+
+        <!-- 5개 노선/안내 서브탭 -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button onclick="setBusRoute('wd_cw')" id="busRouteBtn-wd_cw" class="px-2 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">평일 시계(복)</button>
+          <button onclick="setBusRoute('wd_ccw')" id="busRouteBtn-wd_ccw" class="px-2 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">평일 반시계(출)</button>
+          <button onclick="setBusRoute('hd_cw')" id="busRouteBtn-hd_cw" class="px-2 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">휴일 시계(복)</button>
+          <button onclick="setBusRoute('hd_ccw')" id="busRouteBtn-hd_ccw" class="px-2 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">휴일 반시계(출)</button>
+          <button onclick="setBusRoute('info')" id="busRouteBtn-info" class="col-span-2 sm:col-span-1 px-2 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">운행 안내</button>
+        </div>
+
+        <!-- 시간표 영역 -->
+        <div id="busScheduleArea" class="space-y-3.5">
+          <!-- 정류장 선택 & 보기 전환 -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+              <select id="busStopSelect" onchange="selectBusStop(this.value)" class="w-full sm:w-auto px-3 py-2 sm:py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+              <div id="busQuickStops" class="grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-1.5"></div>
+            </div>
+            <div class="grid grid-cols-2 sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
+              <button onclick="setBusViewMode('stop')" id="busViewBtn-stop" class="px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold cursor-pointer">정류장별</button>
+              <button onclick="setBusViewMode('full')" id="busViewBtn-full" class="px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold cursor-pointer">전체표</button>
+            </div>
+          </div>
+
+          <!-- 다음 버스 카운트다운 배너 -->
+          <div id="busNextBanner" class="rounded-2xl bg-blue-50 border border-blue-200 p-3.5 sm:p-4"></div>
+
+          <!-- 정류장별 회차 카드 -->
+          <div id="busStopCardGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+
+          <!-- 전체 시간표 -->
+          <div id="busFullTableWrap" class="hidden overflow-x-auto border border-slate-200 rounded-xl max-h-[460px]"></div>
+        </div>
+
+        <!-- 운행 안내 영역 -->
+        <div id="busInfoArea" class="hidden space-y-3 text-xs sm:text-sm text-slate-700"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 4: 나사카 가계부 (하나은행 BX 전용 · 캐시백 전/후 결산) -->
+    <!-- ============================================================ -->
+    <section id="view-nasaka" class="hidden space-y-4">
+      <!-- 상단 핵심 요약 카드 3종 -->
+      <div id="nasakaSummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4"></div>
+
+      <!-- 빠른 BX 지출 입력 카드 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">💳 하나 나사카 BX(PX) 지출 기록</h2>
+            <p class="text-xs text-slate-500 mt-0.5">결제 원금을 입력하면 캐시백과 최종 실지출액이 자동 계산됩니다.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">3만 미만 30%(1일 50%) · 3만↑ 20%</span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-2.5">
+          <div class="col-span-6 sm:col-span-4">
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">날짜</label>
+            <input type="date" id="nasakaDateInput" oninput="updateNasakaInputPreview()" class="w-full px-3 py-2.5 sm:py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="col-span-6 sm:col-span-5">
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">결제 금액 (캐시백 전 · 원)</label>
+            <input type="number" id="nasakaAmountInput" min="1" step="100" placeholder="예: 10000" oninput="updateNasakaInputPreview()" onkeydown="if(event.key==='Enter') addNasakaExpense()" class="w-full px-3 py-2.5 sm:py-2 text-xs font-mono font-bold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="col-span-12 sm:col-span-3 flex items-end">
+            <button onclick="addNasakaExpense()" class="w-full py-2.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm sm:text-xs font-bold shadow-sm transition cursor-pointer">＋ BX 지출 등록</button>
+          </div>
+          <div class="col-span-12">
+            <input type="text" id="nasakaMemoInput" placeholder="메모 (선택 · 예: 냉동, 음료, 화장품)" onkeydown="if(event.key==='Enter') addNasakaExpense()" class="w-full px-3 py-2.5 sm:py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <!-- 입력 금액 실시간 캐시백 미리보기 -->
+        <div id="nasakaInputPreview" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs sm:text-sm text-emerald-900 flex flex-wrap items-center justify-between gap-2"></div>
+
+        <!-- 빠른 금액 추가 버튼 -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <span class="text-[11px] font-bold text-slate-400 mr-0.5">빠른 금액:</span>
+          <button onclick="bumpNasakaAmount(1000)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 cursor-pointer">+1천</button>
+          <button onclick="bumpNasakaAmount(5000)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 cursor-pointer">+5천</button>
+          <button onclick="bumpNasakaAmount(10000)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 cursor-pointer">+1만</button>
+          <button onclick="bumpNasakaAmount(30000)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 cursor-pointer">+3만</button>
+          <button onclick="clearNasakaAmount()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 active:scale-95 text-xs font-bold text-rose-600 cursor-pointer">초기화</button>
+        </div>
+      </div>
+
+      <!-- 서브탭: 월별 결산 / 군생활 전체 결산 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
+            <button onclick="setNasakaViewMode('monthly')" id="nasakaModeBtn-monthly" class="px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">📅 월별 결산</button>
+            <button onclick="setNasakaViewMode('total')" id="nasakaModeBtn-total" class="px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap">🎖️ 군생활 전체 결산</button>
+          </div>
+
+          <!-- 월 선택 컨트롤 (월별 결산 모드일 때 표시) -->
+          <div id="nasakaMonthNav" class="flex items-center justify-between sm:justify-end gap-1.5">
+            <button onclick="changeNasakaMonth(-1)" class="min-w-[36px] min-h-[36px] px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer">◀</button>
+            <span id="nasakaMonthLabel" class="text-sm sm:text-base font-extrabold text-slate-900 min-w-[104px] text-center">2026년 12월</span>
+            <button onclick="changeNasakaMonth(1)" class="min-w-[36px] min-h-[36px] px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer">▶</button>
+            <button onclick="goNasakaThisMonth()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer whitespace-nowrap">이번 달</button>
+          </div>
+        </div>
+
+        <!-- 월별 결산 본문 -->
+        <div id="nasakaMonthlyView" class="space-y-4">
+          <!-- 월 목표 예산 설정 및 진행률 (캐시백 후 최종 실지출 기준) -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-slate-700">월 목표 예산 (실지출 기준):</span>
+                <input type="number" id="nasakaBudgetInput" min="0" step="5000" onchange="saveNasakaBudget()" class="w-24 px-2 py-1 rounded-lg border border-slate-300 bg-white text-right font-mono font-bold text-slate-800 text-xs" />
+                <span class="text-slate-500">원</span>
+              </div>
+              <div id="nasakaBudgetStatusText" class="font-bold text-slate-700"></div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="nasakaBudgetBar" class="h-full rounded-full bg-blue-600 transition-all" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- 캐시백 전/후 비교 & 월 캐시백 한도 + 일별 내역 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-5 space-y-3">
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">이번 달 캐시백 전 · 후 결산</h3>
+              <div id="nasakaMonthlyCashbackBox" class="space-y-2.5"></div>
+            </div>
+            <div class="lg:col-span-7 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">일별 BX 사용 내역 (캐시백 전 → 후)</h3>
+                <span id="nasakaMonthlyCountBadge" class="text-[11px] font-semibold text-slate-500">0건</span>
+              </div>
+              <div id="nasakaMonthlyList" class="max-h-[400px] overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50/40"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 군생활 전체 결산 본문 -->
+        <div id="nasakaTotalView" class="hidden space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- 군생활 전체 캐시백 전/후 요약 -->
+            <div class="lg:col-span-4 space-y-2.5">
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">군생활 전체 캐시백 요약</h3>
+              <div id="nasakaTotalCashbackBox" class="space-y-2.5"></div>
+            </div>
+            <!-- 월별 결산 요약 표 -->
+            <div class="lg:col-span-8 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">월별 결산 추이</h3>
+                <span class="text-[11px] text-slate-400">월을 클릭하면 상세 내역으로 이동</span>
+              </div>
+              <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[400px]">
+                <table class="w-full text-xs text-left whitespace-nowrap">
+                  <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 sticky top-0">
+                    <tr>
+                      <th class="px-3 py-2.5">월</th>
+                      <th class="px-3 py-2.5 text-center">건수</th>
+                      <th class="px-3 py-2.5 text-right">캐시백 전</th>
+                      <th class="px-3 py-2.5 text-right">캐시백</th>
+                      <th class="px-3 py-2.5 text-right">최종 실지출</th>
+                      <th class="px-3 py-2.5 text-right">예산 대비</th>
+                    </tr>
+                  </thead>
+                  <tbody id="nasakaMonthlySummaryTable" class="divide-y divide-slate-100 bg-white"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 5: 목록 · 요약 및 JSON 백업/복원 -->
     <!-- ============================================================ -->
     <section id="view-backup" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -330,45 +519,47 @@
   <!-- ============================================================ -->
   <!-- 모달: 일정 등록 / 수정 (단일 및 기간 선택) -->
   <!-- ============================================================ -->
-  <div id="eventModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop bg-slate-900/40 backdrop-blur-[1px]">
-    <div class="modal-panel bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4">
+  <div id="eventModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop bg-slate-900/40 backdrop-blur-[1px]">
+    <div class="modal-panel bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-start justify-between">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">일정 등록 · 수정</h3>
           <p id="modalDateShiftInfo" class="text-xs text-slate-500 mt-0.5">선택 날짜 근무 확인</p>
         </div>
-        <button onclick="closeModal('eventModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">✕</button>
+        <button onclick="closeModal('eventModal')" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">✕</button>
       </div>
 
       <!-- 기간 -->
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">시작일</label>
-          <input type="date" id="evStartDate" onchange="onStartDateChange()" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">시작일</label>
+          <input type="date" id="evStartDate" onchange="onStartDateChange()" class="w-full px-3 py-2.5 sm:py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">종료일</label>
-          <input type="date" id="evEndDate" onchange="previewModalValidation()" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">종료일</label>
+          <input type="date" id="evEndDate" onchange="previewModalValidation()" class="w-full px-3 py-2.5 sm:py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
       </div>
 
       <!-- 유형 -->
       <div>
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">휴가·외출 유형</label>
-        <select id="evType" onchange="onEventTypeChange()" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-semibold">
+        <label class="block text-xs font-semibold text-slate-600 mb-1">휴가·외출 유형</label>
+        <select id="evType" onchange="onEventTypeChange()" class="w-full px-3 py-2.5 sm:py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-semibold">
           <option value="seong">성과제 (2박 3일)</option>
           <option value="yeonga">연가 (계급 선택)</option>
           <option value="posang">포상 (개별 포상 자동 연결)</option>
-          <option value="exam">시험외출</option>
           <option value="outing">일반외출</option>
+          <option value="special_outing">특별외출</option>
+          <option value="visit_outing">면회외출</option>
+          <option value="exam">시험외출</option>
           <option value="clear">선택 기간 삭제</option>
         </select>
       </div>
 
       <!-- 연가 계급 선택 (연가일 때 표시) -->
       <div id="evRankGroup" class="hidden">
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">사용할 연가 계급</label>
-        <select id="evRank" class="w-full px-3 py-2 text-xs rounded-xl border border-sky-200 bg-sky-50 text-sky-900 font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <label class="block text-xs font-semibold text-slate-600 mb-1">사용할 연가 계급</label>
+        <select id="evRank" class="w-full px-3 py-2.5 sm:py-2 text-xs rounded-xl border border-sky-200 bg-sky-50 text-sky-900 font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
           <option value="pfc">이·일병 연가 (총 10일)</option>
           <option value="cpl">상병 연가 (총 8일)</option>
           <option value="sgt">병장 연가 (총 10일)</option>
@@ -377,22 +568,51 @@
 
       <!-- 성과제 회차 선택 (성과제일 때 표시) -->
       <div id="evSeongCycleGroup" class="hidden">
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">연결할 성과제 회차</label>
-        <select id="evSeongCycle" onchange="onSeongCycleChange()" class="w-full px-3 py-2 text-xs rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-900 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">연결할 성과제 회차</label>
+        <select id="evSeongCycle" onchange="onSeongCycleChange()" class="w-full px-3 py-2.5 sm:py-2 text-xs rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-900 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
       </div>
 
       <!-- 메모 -->
       <div>
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">메모 (선택)</label>
-        <input type="text" id="evNote" placeholder="예: 도쿄 여행, JLPT N3" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <label class="block text-xs font-semibold text-slate-600 mb-1">메모 (선택)</label>
+        <input type="text" id="evNote" placeholder="예: 도쿄 여행, JLPT N3" class="w-full px-3 py-2.5 sm:py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
 
       <!-- 모달 내 실시간 검증 메시지 -->
       <div id="modalValidationMsg" class="hidden text-xs rounded-xl p-3 border leading-relaxed"></div>
 
       <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeModal('eventModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">취소</button>
-        <button onclick="saveEventFromModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">적용하기</button>
+        <button onclick="closeModal('eventModal')" class="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm sm:text-xs font-semibold cursor-pointer">취소</button>
+        <button onclick="saveEventFromModal()" class="px-4 py-2.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-xs font-bold cursor-pointer">적용하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 모달: 커스텀 D-Day 추가 -->
+  <!-- ============================================================ -->
+  <div id="ddayModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop bg-slate-900/40 backdrop-blur-[1px]">
+    <div class="modal-panel bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">디데이(D-Day) 추가</h3>
+          <p class="text-xs text-slate-500 mt-0.5">기념일, 시험, 여행 등 중요한 일정을 등록하세요.</p>
+        </div>
+        <button onclick="closeModal('ddayModal')" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">일정 이름</label>
+          <input type="text" id="ddayTitleInput" placeholder="예: 상병 진급, 도쿄 여행, JLPT 시험" class="w-full px-3 py-2.5 sm:py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">목표 날짜</label>
+          <input type="date" id="ddayDateInput" class="w-full px-3 py-2.5 sm:py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('ddayModal')" class="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm sm:text-xs font-semibold cursor-pointer">취소</button>
+        <button onclick="addCustomDDay()" class="px-4 py-2.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-xs font-bold cursor-pointer">추가하기</button>
       </div>
     </div>
   </div>
@@ -438,11 +658,13 @@
     };
 
     const TYPE_META = {
-      seong:  { label: '성과제',   bg: 'bg-indigo-100',  text: 'text-indigo-800',  border: 'border-indigo-300', badge: 'bg-indigo-600 text-white' },
-      posang: { label: '포상',     bg: 'bg-emerald-100', text: 'text-emerald-800', border: 'border-emerald-300', badge: 'bg-emerald-600 text-white' },
-      yeonga: { label: '연가',     bg: 'bg-sky-100',     text: 'text-sky-800',     border: 'border-sky-300',     badge: 'bg-sky-600 text-white' },
-      exam:   { label: '시험외출', bg: 'bg-amber-100',   text: 'text-amber-900',   border: 'border-amber-300',   badge: 'bg-amber-500 text-white' },
-      outing: { label: '일반외출', bg: 'bg-purple-100',  text: 'text-purple-800',  border: 'border-purple-300',  badge: 'bg-purple-600 text-white' }
+      seong:          { label: '성과제',   bg: 'bg-indigo-100',  text: 'text-indigo-800',  border: 'border-indigo-300', badge: 'bg-indigo-600 text-white' },
+      posang:         { label: '포상',     bg: 'bg-emerald-100', text: 'text-emerald-800', border: 'border-emerald-300', badge: 'bg-emerald-600 text-white' },
+      yeonga:         { label: '연가',     bg: 'bg-sky-100',     text: 'text-sky-800',     border: 'border-sky-300',     badge: 'bg-sky-600 text-white' },
+      outing:         { label: '일반외출', bg: 'bg-purple-100',  text: 'text-purple-800',  border: 'border-purple-300',  badge: 'bg-purple-600 text-white' },
+      special_outing: { label: '특별외출', bg: 'bg-rose-100',    text: 'text-rose-800',    border: 'border-rose-300',    badge: 'bg-rose-500 text-white' },
+      visit_outing:   { label: '면회외출', bg: 'bg-teal-100',    text: 'text-teal-800',    border: 'border-teal-300',    badge: 'bg-teal-600 text-white' },
+      exam:           { label: '시험외출', bg: 'bg-amber-100',   text: 'text-amber-900',   border: 'border-amber-300',   badge: 'bg-amber-500 text-white' }
     };
 
     const SHIFT_STYLE = {
@@ -457,12 +679,16 @@
       return {
         settings: {
           meritThreshold: 15,
-          autoConvertMerit: false
+          autoConvertMerit: false,
+          nasakaMonthlyBudget: 50000,
+          nasakaBudgetCustomized: false
         },
         events: {},       // { 'YYYY-MM-DD': { type, note, rank?, seongCycle?, rewardId? } }
         meritLogs: [],    // { id, date, reason, points }
         mileageLogs: [],  // { id, date, reason, points }
-        rewards: []       // { id, source, earnedDate, expiryDate, useDate }
+        rewards: [],      // { id, source, earnedDate, expiryDate, useDate }
+        ddays: [],        // { id, title, date }
+        nasakaLedger: []  // { id, date, category, amount, memo }
       };
     }
 
@@ -475,8 +701,13 @@
         const merged = {
           ...def,
           ...parsed,
-          settings: { ...def.settings, ...(parsed.settings || {}) }
+          settings: { ...def.settings, ...(parsed.settings || {}) },
+          ddays: Array.isArray(parsed.ddays) ? parsed.ddays : [],
+          nasakaLedger: Array.isArray(parsed.nasakaLedger) ? parsed.nasakaLedger : []
         };
+        if (!merged.settings.nasakaBudgetCustomized && Number(merged.settings.nasakaMonthlyBudget) === 300000) {
+          merged.settings.nasakaMonthlyBudget = 50000;
+        }
         if (Array.isArray(merged.mileageLogs) && merged.mileageLogs.length > 0) {
           merged.meritLogs = [...merged.meritLogs, ...merged.mileageLogs];
           merged.mileageLogs = [];
@@ -492,6 +723,750 @@
     let activeTab = 'calendar';
     let viewYear = 2026;
     let viewMonth = 12;
+
+    // -------------------------------------------------------------------------
+    // 나사카 가계부 (하나은행 BX 전용 · 캐시백 전/후 결산)
+    //   - 건당 3만원 미만: 30% (매월 1일은 50%) / 일 한도 5,000원 / 월 한도 10,000원
+    //   - 건당 3만원 이상: 20% / 일 한도 20,000원 / 월 한도 100,000원
+    // -------------------------------------------------------------------------
+    const HANA_BX_RULE = {
+      under30k: { rate: 0.30, firstDayRate: 0.50, dayLimit: 5000, monthLimit: 10000 },
+      over30k:  { rate: 0.20, dayLimit: 20000, monthLimit: 100000 }
+    };
+
+    let nasakaViewMode = 'monthly'; // 'monthly' | 'total'
+    let nasakaYear = new Date().getFullYear();
+    let nasakaMonth = new Date().getMonth() + 1;
+
+    function fmtWon(num) {
+      return `${Math.round(Number(num) || 0).toLocaleString()}원`;
+    }
+
+    function computeHanaBxLedger(ledger) {
+      const safeList = Array.isArray(ledger) ? ledger : [];
+      // 오래된 날짜순으로 정렬하여 일/월 캐시백 한도를 정확히 차감
+      const chrono = safeList.map((item, idx) => ({ ...item, _origIdx: idx })).sort((a, b) => {
+        const cmp = (a.date || '').localeCompare(b.date || '');
+        if (cmp !== 0) return cmp;
+        return b._origIdx - a._origIdx; // unshift 저장 구조이므로 나중에 등록된 항목이 뒤로
+      });
+
+      const dayUsed = {};   // { 'YYYY-MM-DD|tier': number }
+      const monthUsed = {}; // { 'YYYY-MM|tier': number }
+      const monthBuckets = {};
+      const computedItems = [];
+
+      let grandRaw = 0;
+      let grandCashback = 0;
+      let grandFinal = 0;
+
+      chrono.forEach(item => {
+        const date = item.date || getTodayStr();
+        const ym = date.slice(0, 7);
+        const rawAmount = Math.max(0, Math.round(Number(item.amount) || 0));
+        const isUnder30k = rawAmount < 30000;
+        const tier = isUnder30k ? 'under30k' : 'over30k';
+        const isFirstDay = isUnder30k && date.endsWith('-01');
+        const rate = isUnder30k
+          ? (isFirstDay ? HANA_BX_RULE.under30k.firstDayRate : HANA_BX_RULE.under30k.rate)
+          : HANA_BX_RULE.over30k.rate;
+        const dayLimit = HANA_BX_RULE[tier].dayLimit;
+        const monthLimit = HANA_BX_RULE[tier].monthLimit;
+
+        const dayKey = `${date}|${tier}`;
+        const monthKey = `${ym}|${tier}`;
+        const usedDay = dayUsed[dayKey] || 0;
+        const usedMonth = monthUsed[monthKey] || 0;
+
+        const theoretical = Math.floor(rawAmount * rate);
+        const remainDay = Math.max(0, dayLimit - usedDay);
+        const remainMonth = Math.max(0, monthLimit - usedMonth);
+        const cashback = Math.min(theoretical, remainDay, remainMonth);
+        const finalAmount = rawAmount - cashback;
+        const limitHit = cashback < theoretical;
+
+        dayUsed[dayKey] = usedDay + cashback;
+        monthUsed[monthKey] = usedMonth + cashback;
+
+        if (!monthBuckets[ym]) {
+          monthBuckets[ym] = {
+            count: 0,
+            rawTotal: 0,
+            cashbackTotal: 0,
+            finalTotal: 0,
+            under30kCb: 0,
+            over30kCb: 0
+          };
+        }
+        monthBuckets[ym].count += 1;
+        monthBuckets[ym].rawTotal += rawAmount;
+        monthBuckets[ym].cashbackTotal += cashback;
+        monthBuckets[ym].finalTotal += finalAmount;
+        if (isUnder30k) monthBuckets[ym].under30kCb += cashback;
+        else monthBuckets[ym].over30kCb += cashback;
+
+        grandRaw += rawAmount;
+        grandCashback += cashback;
+        grandFinal += finalAmount;
+
+        computedItems.push({
+          ...item,
+          rawAmount,
+          rate,
+          isFirstDay,
+          tier,
+          cashback,
+          finalAmount,
+          limitHit
+        });
+      });
+
+      return {
+        items: computedItems,
+        monthBuckets,
+        grand: {
+          count: computedItems.length,
+          rawTotal: grandRaw,
+          cashbackTotal: grandCashback,
+          finalTotal: grandFinal,
+          activeMonthCount: Object.keys(monthBuckets).length
+        }
+      };
+    }
+
+    function updateNasakaInputPreview() {
+      const previewEl = document.getElementById('nasakaInputPreview');
+      if (!previewEl) return;
+      const amount = Math.round(Number(document.getElementById('nasakaAmountInput')?.value) || 0);
+      if (amount <= 0) {
+        previewEl.classList.add('hidden');
+        return;
+      }
+      const date = document.getElementById('nasakaDateInput')?.value || getTodayStr();
+      const tempLedger = [{ id: '__preview__', date, amount, memo: '' }, ...(data.nasakaLedger || [])];
+      const result = computeHanaBxLedger(tempLedger);
+      const previewItem = result.items.find(x => x.id === '__preview__');
+      if (!previewItem) return;
+
+      const ratePct = Math.round(previewItem.rate * 100);
+      const rateTag = previewItem.isFirstDay ? `매월 1일 ${ratePct}%` : `${ratePct}%`;
+      previewEl.classList.remove('hidden');
+      previewEl.innerHTML = `
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="font-bold">예상 적용 (${rateTag})</span>
+          <span class="text-slate-600 line-through font-mono">${fmtWon(previewItem.rawAmount)}</span>
+          <span class="font-bold text-emerald-700 font-mono">-${fmtWon(previewItem.cashback)}</span>
+          ${previewItem.limitHit ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">일/월 한도 적용</span>` : ''}
+        </div>
+        <div class="font-extrabold text-blue-700 font-mono">최종 ${fmtWon(previewItem.finalAmount)}</div>
+      `;
+    }
+
+    function setNasakaViewMode(mode) {
+      nasakaViewMode = mode;
+      renderNasakaTab();
+    }
+
+    function changeNasakaMonth(delta) {
+      nasakaMonth += delta;
+      if (nasakaMonth > 12) { nasakaMonth = 1; nasakaYear++; }
+      if (nasakaMonth < 1) { nasakaMonth = 12; nasakaYear--; }
+      renderNasakaTab();
+    }
+
+    function goNasakaThisMonth() {
+      const now = new Date();
+      nasakaYear = now.getFullYear();
+      nasakaMonth = now.getMonth() + 1;
+      renderNasakaTab();
+    }
+
+    function jumpToNasakaMonth(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      nasakaYear = y;
+      nasakaMonth = m;
+      nasakaViewMode = 'monthly';
+      renderNasakaTab();
+    }
+
+    function bumpNasakaAmount(delta) {
+      const inp = document.getElementById('nasakaAmountInput');
+      if (!inp) return;
+      const cur = Number(inp.value) || 0;
+      inp.value = cur + delta;
+      updateNasakaInputPreview();
+    }
+
+    function clearNasakaAmount() {
+      const inp = document.getElementById('nasakaAmountInput');
+      if (inp) inp.value = '';
+      updateNasakaInputPreview();
+    }
+
+    function addNasakaExpense() {
+      const date = document.getElementById('nasakaDateInput')?.value || getTodayStr();
+      const amount = Math.round(Number(document.getElementById('nasakaAmountInput')?.value) || 0);
+      const memo = (document.getElementById('nasakaMemoInput')?.value || '').trim();
+
+      if (amount <= 0) {
+        showToast('BX 결제 금액을 입력해 주세요.');
+        return;
+      }
+
+      if (!Array.isArray(data.nasakaLedger)) data.nasakaLedger = [];
+      const newId = genId();
+      data.nasakaLedger.unshift({
+        id: newId,
+        date,
+        category: 'bx',
+        amount,
+        memo
+      });
+
+      const [y, m] = date.split('-').map(Number);
+      if (y && m) {
+        nasakaYear = y;
+        nasakaMonth = m;
+      }
+
+      const amtEl = document.getElementById('nasakaAmountInput');
+      const memoEl = document.getElementById('nasakaMemoInput');
+      if (amtEl) amtEl.value = '';
+      if (memoEl) memoEl.value = '';
+      updateNasakaInputPreview();
+
+      saveData();
+      const computed = computeHanaBxLedger(data.nasakaLedger);
+      const added = computed.items.find(x => x.id === newId);
+      renderNasakaTab();
+      showToast(added
+        ? `BX ${fmtWon(added.rawAmount)} → 캐시백 후 ${fmtWon(added.finalAmount)} 기록됨`
+        : `${fmtWon(amount)} 지출이 기록되었습니다.`);
+    }
+
+    function deleteNasakaExpense(id) {
+      data.nasakaLedger = (data.nasakaLedger || []).filter(x => x.id !== id);
+      saveData();
+      renderNasakaTab();
+      showToast('지출 내역이 삭제되었습니다.');
+    }
+
+    function saveNasakaBudget() {
+      const val = Math.max(0, Math.round(Number(document.getElementById('nasakaBudgetInput')?.value) || 0));
+      data.settings.nasakaMonthlyBudget = val;
+      data.settings.nasakaBudgetCustomized = true;
+      saveData();
+      renderNasakaTab();
+      showToast('월 목표 예산이 저장되었습니다.');
+    }
+
+    function renderNasakaTab() {
+      const dateInput = document.getElementById('nasakaDateInput');
+      if (dateInput && !dateInput.value) dateInput.value = getTodayStr();
+
+      const computed = computeHanaBxLedger(data.nasakaLedger);
+      const { items, monthBuckets, grand } = computed;
+      const ymKey = `${nasakaYear}-${String(nasakaMonth).padStart(2, '0')}`;
+      const monthItems = items
+        .filter(x => (x.date || '').startsWith(ymKey))
+        .sort((a, b) => {
+          const cmp = (b.date || '').localeCompare(a.date || '');
+          return cmp !== 0 ? cmp : a._origIdx - b._origIdx;
+        });
+
+      const mb = monthBuckets[ymKey] || { count: 0, rawTotal: 0, cashbackTotal: 0, finalTotal: 0, under30kCb: 0, over30kCb: 0 };
+      const monthlyFinalAvg = grand.activeMonthCount > 0 ? Math.round(grand.finalTotal / grand.activeMonthCount) : 0;
+
+      // 상단 3종 요약 카드 (캐시백 전 · 후 명시)
+      const summaryEl = document.getElementById('nasakaSummaryCards');
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">${nasakaYear}년 ${nasakaMonth}월 최종 실지출</div>
+            <div class="mt-1.5 text-xl sm:text-2xl font-extrabold font-mono text-blue-600">${fmtWon(mb.finalTotal)}</div>
+            <div class="mt-1 text-[11px] text-slate-500">전 ${fmtWon(mb.rawTotal)} · <span class="text-emerald-600 font-bold">캐시백 -${fmtWon(mb.cashbackTotal)}</span></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">🎖️ 군생활 전체 최종 실지출</div>
+            <div class="mt-1.5 text-xl sm:text-2xl font-extrabold font-mono text-slate-900">${fmtWon(grand.finalTotal)}</div>
+            <div class="mt-1 text-[11px] text-slate-500">전 ${fmtWon(grand.rawTotal)} · <span class="text-emerald-600 font-bold">총 캐시백 -${fmtWon(grand.cashbackTotal)}</span></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">월평균 최종 실지출</div>
+            <div class="mt-1.5 text-xl sm:text-2xl font-extrabold font-mono text-emerald-600">${fmtWon(monthlyFinalAvg)}</div>
+            <div class="mt-1 text-[11px] text-slate-500">총 ${grand.count}건 · ${grand.activeMonthCount}개월 기록</div>
+          </div>
+        `;
+      }
+
+      // 서브탭 버튼 스타일 및 뷰 토글
+      ['monthly', 'total'].forEach(m => {
+        const btn = document.getElementById(`nasakaModeBtn-${m}`);
+        if (!btn) return;
+        btn.className = m === nasakaViewMode
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer whitespace-nowrap'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap';
+      });
+      document.getElementById('nasakaMonthNav')?.classList.toggle('hidden', nasakaViewMode !== 'monthly');
+      document.getElementById('nasakaMonthlyView')?.classList.toggle('hidden', nasakaViewMode !== 'monthly');
+      document.getElementById('nasakaTotalView')?.classList.toggle('hidden', nasakaViewMode !== 'total');
+
+      const budget = Number(data.settings.nasakaMonthlyBudget ?? 50000);
+
+      if (nasakaViewMode === 'monthly') {
+        const monthLbl = document.getElementById('nasakaMonthLabel');
+        if (monthLbl) monthLbl.textContent = `${nasakaYear}년 ${nasakaMonth}월`;
+
+        const budgetInp = document.getElementById('nasakaBudgetInput');
+        if (budgetInp) budgetInp.value = budget;
+
+        const barEl = document.getElementById('nasakaBudgetBar');
+        const statusEl = document.getElementById('nasakaBudgetStatusText');
+        if (budget > 0) {
+          const pct = Math.round((mb.finalTotal / budget) * 100);
+          const remain = budget - mb.finalTotal;
+          if (barEl) {
+            barEl.style.width = `${Math.min(100, pct)}%`;
+            barEl.className = `h-full rounded-full transition-all ${pct > 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-blue-600'}`;
+          }
+          if (statusEl) {
+            statusEl.innerHTML = remain >= 0
+              ? `<span class="text-emerald-700">${pct}% 사용 · 잔여 ${fmtWon(remain)}</span>`
+              : `<span class="text-rose-600">${pct}% 사용 · ${fmtWon(Math.abs(remain))} 초과</span>`;
+          }
+        } else {
+          if (barEl) barEl.style.width = '0%';
+          if (statusEl) statusEl.innerHTML = `<span class="text-slate-400">예산 미설정</span>`;
+        }
+
+        // 캐시백 전/후 비교 & 월 캐시백 한도 게이지
+        const cbBoxEl = document.getElementById('nasakaMonthlyCashbackBox');
+        if (cbBoxEl) {
+          const uPct = Math.min(100, Math.round((mb.under30kCb / HANA_BX_RULE.under30k.monthLimit) * 100));
+          const oPct = Math.min(100, Math.round((mb.over30kCb / HANA_BX_RULE.over30k.monthLimit) * 100));
+          const effRate = mb.rawTotal > 0 ? ((mb.cashbackTotal / mb.rawTotal) * 100).toFixed(1) : '0.0';
+          cbBoxEl.innerHTML = `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600 font-semibold">캐시백 전 결제액</span>
+                <span class="font-mono font-bold text-slate-800">${fmtWon(mb.rawTotal)}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-emerald-700 font-semibold">하나 BX 캐시백 (${effRate}%)</span>
+                <span class="font-mono font-extrabold text-emerald-600">-${fmtWon(mb.cashbackTotal)}</span>
+              </div>
+              <div class="border-t border-slate-200 pt-2 flex items-center justify-between">
+                <span class="text-slate-900 font-extrabold">최종 실지출액</span>
+                <span class="font-mono text-sm font-extrabold text-blue-700">${fmtWon(mb.finalTotal)}</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5 text-xs">
+              <div class="font-extrabold text-slate-800">이번 달 캐시백 한도 사용량</div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-slate-600">3만원 미만 (30% · 1일 50%)</span>
+                  <span class="font-mono font-bold ${uPct >= 100 ? 'text-rose-600' : 'text-slate-800'}">${fmtWon(mb.under30kCb)} / 10,000원</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="${uPct >= 100 ? 'bg-rose-500' : 'bg-emerald-500'} h-full rounded-full" style="width:${uPct}%"></div>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-slate-600">3만원 이상 (20%)</span>
+                  <span class="font-mono font-bold ${oPct >= 100 ? 'text-rose-600' : 'text-slate-800'}">${fmtWon(mb.over30kCb)} / 100,000원</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="${oPct >= 100 ? 'bg-rose-500' : 'bg-blue-500'} h-full rounded-full" style="width:${oPct}%"></div>
+                </div>
+              </div>
+              <p class="text-[10px] text-slate-400">일 한도: 3만 미만 5,000원 / 3만 이상 20,000원</p>
+            </div>
+          `;
+        }
+
+        const cntEl = document.getElementById('nasakaMonthlyCountBadge');
+        if (cntEl) cntEl.textContent = `${monthItems.length}건 · 최종 ${fmtWon(mb.finalTotal)}`;
+
+        const listEl = document.getElementById('nasakaMonthlyList');
+        if (listEl) {
+          listEl.innerHTML = monthItems.length
+            ? monthItems.map(item => {
+                const ratePct = Math.round(item.rate * 100);
+                const rateBadge = item.isFirstDay
+                  ? `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0">1일 ${ratePct}%</span>`
+                  : `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0">${ratePct}%</span>`;
+                return `
+                  <div class="flex items-center justify-between gap-2 px-3.5 py-3 text-xs hover:bg-white transition">
+                    <div class="min-w-0 space-y-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-mono text-xs font-bold text-slate-500 shrink-0">${item.date.slice(5)}</span>
+                        ${rateBadge}
+                        ${item.limitHit ? `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700 shrink-0">한도</span>` : ''}
+                        ${item.memo ? `<span class="text-slate-800 font-semibold truncate">${item.memo}</span>` : `<span class="text-slate-400">BX 결제</span>`}
+                      </div>
+                      <div class="text-xs font-mono text-slate-500">
+                        전 <span class="line-through">${fmtWon(item.rawAmount)}</span>
+                        <span class="text-emerald-600 font-bold ml-1">(-${fmtWon(item.cashback)})</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <div class="text-right">
+                        <div class="text-[10px] text-slate-400 font-semibold">최종</div>
+                        <div class="font-mono text-sm font-extrabold text-blue-700">${fmtWon(item.finalAmount)}</div>
+                      </div>
+                      <button onclick="deleteNasakaExpense('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 font-bold cursor-pointer">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')
+            : `<div class="p-6 text-center text-xs text-slate-400">${nasakaYear}년 ${nasakaMonth}월에 기록된 BX 지출이 없습니다.</div>`;
+        }
+      } else {
+        const totalBoxEl = document.getElementById('nasakaTotalCashbackBox');
+        if (totalBoxEl) {
+          const avgRate = grand.rawTotal > 0 ? ((grand.cashbackTotal / grand.rawTotal) * 100).toFixed(1) : '0.0';
+          totalBoxEl.innerHTML = `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600 font-semibold">누적 결제액 (캐시백 전)</span>
+                <span class="font-mono font-bold text-slate-800">${fmtWon(grand.rawTotal)}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-emerald-700 font-semibold">누적 캐시백 절약액</span>
+                <span class="font-mono font-extrabold text-emerald-600">-${fmtWon(grand.cashbackTotal)}</span>
+              </div>
+              <div class="border-t border-slate-200 pt-2.5 flex items-center justify-between">
+                <span class="text-slate-900 font-extrabold">누적 최종 실지출액</span>
+                <span class="font-mono text-sm font-extrabold text-blue-700">${fmtWon(grand.finalTotal)}</span>
+              </div>
+              <div class="pt-1 flex items-center justify-between text-[11px] text-slate-500">
+                <span>평균 실할인율</span>
+                <span class="font-bold text-emerald-700">${avgRate}%</span>
+              </div>
+            </div>
+          `;
+        }
+
+        const tableEl = document.getElementById('nasakaMonthlySummaryTable');
+        if (tableEl) {
+          const sortedMonths = Object.keys(monthBuckets).sort((a, b) => b.localeCompare(a));
+          tableEl.innerHTML = sortedMonths.length
+            ? sortedMonths.map(ym => {
+                const b = monthBuckets[ym];
+                const diffHtml = budget > 0
+                  ? (b.finalTotal <= budget
+                      ? `<span class="text-emerald-600 font-bold">-${fmtWon(budget - b.finalTotal)}</span>`
+                      : `<span class="text-rose-600 font-bold">+${fmtWon(b.finalTotal - budget)} 초과</span>`)
+                  : `<span class="text-slate-400">-</span>`;
+                return `
+                  <tr onclick="jumpToNasakaMonth('${ym}')" class="hover:bg-blue-50/70 cursor-pointer transition">
+                    <td class="px-3 py-2.5 font-mono font-bold text-blue-700 underline decoration-blue-200">${ym}</td>
+                    <td class="px-3 py-2.5 text-center text-slate-600">${b.count}건</td>
+                    <td class="px-3 py-2.5 text-right font-mono text-slate-500">${fmtWon(b.rawTotal)}</td>
+                    <td class="px-3 py-2.5 text-right font-mono font-bold text-emerald-600">-${fmtWon(b.cashbackTotal)}</td>
+                    <td class="px-3 py-2.5 text-right font-mono font-extrabold text-slate-900">${fmtWon(b.finalTotal)}</td>
+                    <td class="px-3 py-2.5 text-right font-mono text-[11px]">${diffHtml}</td>
+                  </tr>
+                `;
+              }).join('')
+            : `<tr><td colspan="6" class="px-3 py-6 text-center text-xs text-slate-400">아직 기록된 BX 지출 내역이 없습니다.</td></tr>`;
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 대구기지 순환버스 시간표 (주말·공휴일 자동 판별 · 5개 탭 · 전체표 다음 버스 강조)
+    // -------------------------------------------------------------------------
+    const KR_HOLIDAYS = new Set([
+      // 2026
+      '2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-01','2026-03-02',
+      '2026-05-05','2026-05-24','2026-05-25','2026-06-03','2026-06-06','2026-08-15','2026-08-17',
+      '2026-09-24','2026-09-25','2026-09-26','2026-10-03','2026-10-05','2026-10-09','2026-12-25',
+      // 2027
+      '2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-03-01',
+      '2027-05-05','2027-05-13','2027-06-06','2027-08-15','2027-08-16',
+      '2027-09-14','2027-09-15','2027-09-16','2027-10-03','2027-10-04','2027-10-09','2027-10-11','2027-12-25',
+      // 2028
+      '2028-01-01','2028-01-26','2028-01-27','2028-01-28','2028-03-01',
+      '2028-05-02','2028-05-05','2028-06-06','2028-08-15',
+      '2028-10-02','2028-10-03','2028-10-04','2028-10-05','2028-10-09','2028-12-25'
+    ]);
+
+    function isHolidayToday() {
+      const now = new Date();
+      const dow = now.getDay();
+      if (dow === 0 || dow === 6) return true;
+      const ymd = fmt(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      return KR_HOLIDAYS.has(ymd);
+    }
+
+    const BUS_QUICK_STOPS = ['방촌문', '1정문', '단본부', '11BX'];
+    const BUS_CW_STOPS = [
+      { name: '방촌문', offset: 0 }, { name: '1정문', offset: 2 }, { name: '면회실', offset: 3 },
+      { name: '단본부', offset: 6 }, { name: '11BX', offset: 9 }, { name: '3식당', offset: 12 },
+      { name: '군수사삼거리', offset: 16 }, { name: '군수사생활관', offset: 19 }, { name: '새마음회관', offset: 22 },
+      { name: '관사33동', offset: 26 }, { name: '2정문', offset: 31 }, { name: '방촌문(종점)', offset: 35 }
+    ];
+    const BUS_CCW_STOPS = [
+      { name: '방촌문', offset: 0 }, { name: '새마음회관', offset: 4 }, { name: '군수사생활관', offset: 8 },
+      { name: '군수사삼거리', offset: 11 }, { name: '11BX', offset: 15 }, { name: '단본부', offset: 18 },
+      { name: '면회실', offset: 21 }, { name: '1정문', offset: 23 }, { name: '2정문', offset: 28 },
+      { name: '관사33동', offset: 32 }, { name: '방촌문(종점)', offset: 35 }
+    ];
+    const BUS_OUTING_STOPS = new Set(['방촌문', '새마음회관', '군수사생활관', '군수사삼거리', '11BX', '단본부']);
+
+    const BUS_ROUTES = {
+      wd_cw: {
+        title: '평일 시계(복)',
+        duration: 38,
+        stops: BUS_CW_STOPS,
+        departures: [
+          '06:30','07:00','07:30','08:00','08:30','09:00','09:40','10:20','11:00','11:40',
+          '12:20','13:00','13:40','14:20','15:00','15:40','16:20','17:00','17:30','18:00',
+          '18:30','19:00','19:40','20:20','21:00','21:40'
+        ].map((t, idx) => ({ label: `${idx + 1}회`, start: t, isOuting: false }))
+      },
+      wd_ccw: {
+        title: '평일 반시계(출)',
+        duration: 38,
+        stops: BUS_CCW_STOPS,
+        departures: [
+          '06:45','07:15','07:45','08:15','08:45','09:20','10:00','10:40','11:20','12:00',
+          '12:40','13:20','14:00','14:40','15:20','16:00','16:40','17:15','17:45','18:20','19:00'
+        ].map((t, idx) => ({ label: `${idx + 1}회`, start: t, isOuting: false })).concat([
+          { label: '외출1', start: '21:10', isOuting: true },
+          { label: '외출2', start: '21:30', isOuting: true }
+        ])
+      },
+      hd_cw: {
+        title: '휴일 시계(복)',
+        duration: 35,
+        stops: BUS_CW_STOPS,
+        departures: [
+          '08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'
+        ].map((t, idx) => ({ label: `${idx + 1}회`, start: t, isOuting: false }))
+      },
+      hd_ccw: {
+        title: '휴일 반시계(출)',
+        duration: 35,
+        stops: BUS_CCW_STOPS,
+        departures: [
+          '08:30','09:30','10:30','11:30','12:30','13:30','14:30','15:30','16:30','17:30'
+        ].map((t, idx) => ({ label: `${idx + 1}회`, start: t, isOuting: false })).concat([
+          { label: '외출1', start: '21:00', isOuting: true },
+          { label: '외출2', start: '21:20', isOuting: true }
+        ])
+      }
+    };
+
+    let busRouteKey = isHolidayToday() ? 'hd_cw' : 'wd_cw';
+    let busViewMode = 'stop';
+    let busSelectedStop = localStorage.getItem('rokaf_bus_stop_v1') || '방촌문';
+
+    function busTimeToAbsMin(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function absMinToHHMM(absMin) {
+      const h = Math.floor(absMin / 60) % 24;
+      const m = absMin % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function setBusRoute(key) {
+      busRouteKey = key;
+      renderBusTab();
+    }
+
+    function setBusViewMode(mode) {
+      busViewMode = mode;
+      renderBusTab();
+    }
+
+    function selectBusStop(stopName) {
+      busSelectedStop = stopName;
+      try { localStorage.setItem('rokaf_bus_stop_v1', stopName); } catch (e) {}
+      renderBusTab();
+    }
+
+    function renderBusTab() {
+      const holiday = isHolidayToday();
+      const todayBadge = document.getElementById('busTodayTypeBadge');
+      if (todayBadge) {
+        todayBadge.className = holiday
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200';
+        todayBadge.textContent = holiday ? '오늘: 휴일(주말·공휴일) 운행' : '오늘: 평일 운행';
+      }
+
+      ['wd_cw', 'wd_ccw', 'hd_cw', 'hd_ccw', 'info'].forEach(k => {
+        const btn = document.getElementById(`busRouteBtn-${k}`);
+        if (!btn) return;
+        const base = k === 'info' ? 'col-span-2 sm:col-span-1 ' : '';
+        btn.className = k === busRouteKey
+          ? `${base}px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer whitespace-nowrap`
+          : `${base}px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap`;
+      });
+
+      const schedArea = document.getElementById('busScheduleArea');
+      const infoArea = document.getElementById('busInfoArea');
+      if (busRouteKey === 'info') {
+        schedArea?.classList.add('hidden');
+        infoArea?.classList.remove('hidden');
+        if (infoArea) {
+          infoArea.innerHTML = `
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-xs text-left whitespace-nowrap">
+                <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="px-3 py-2">노선</th>
+                    <th class="px-3 py-2">방향</th>
+                    <th class="px-3 py-2 text-center">운행 횟수</th>
+                    <th class="px-3 py-2 text-center">소요시간</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  <tr><td class="px-3 py-2 font-bold text-slate-800">평일 시계(복)</td><td class="px-3 py-2">방촌문 → 1정문 → 단본부 → 11BX → 방촌문</td><td class="px-3 py-2 text-center">26회</td><td class="px-3 py-2 text-center">약 38분</td></tr>
+                  <tr><td class="px-3 py-2 font-bold text-slate-800">평일 반시계(출)</td><td class="px-3 py-2">방촌문 → 새마음회관 → 11BX → 단본부 → 방촌문</td><td class="px-3 py-2 text-center">정규 21회 + 외출 2회</td><td class="px-3 py-2 text-center">약 38분</td></tr>
+                  <tr><td class="px-3 py-2 font-bold text-slate-800">휴일 시계(복)</td><td class="px-3 py-2">방촌문 → 1정문 → 단본부 → 11BX → 방촌문</td><td class="px-3 py-2 text-center">12회</td><td class="px-3 py-2 text-center">약 35분</td></tr>
+                  <tr><td class="px-3 py-2 font-bold text-slate-800">휴일 반시계(출)</td><td class="px-3 py-2">방촌문 → 새마음회관 → 11BX → 단본부 → 방촌문</td><td class="px-3 py-2 text-center">정규 10회 + 외출 2회</td><td class="px-3 py-2 text-center">약 35분</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1">
+              <div class="font-extrabold">외출 복귀 버스 안내</div>
+              <p>• 평일 반시계(출): 21:10(외출1), 21:30(외출2) 방촌문 출발</p>
+              <p>• 휴일 반시계(출): 21:00(외출1), 21:20(외출2) 방촌문 출발</p>
+              <p>• 정차 정류장: 방촌문, 새마음회관, 군수사생활관, 군수사삼거리, 11BX, 단본부</p>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      schedArea?.classList.remove('hidden');
+      infoArea?.classList.add('hidden');
+
+      const route = BUS_ROUTES[busRouteKey];
+      const stopNames = route.stops.map(s => s.name);
+      if (!stopNames.includes(busSelectedStop)) busSelectedStop = stopNames[0];
+
+      const stopSel = document.getElementById('busStopSelect');
+      if (stopSel) {
+        stopSel.innerHTML = stopNames.map(s => `<option value="${s}" ${s === busSelectedStop ? 'selected' : ''}>${s}</option>`).join('');
+      }
+      const quickEl = document.getElementById('busQuickStops');
+      if (quickEl) {
+        quickEl.innerHTML = BUS_QUICK_STOPS.filter(s => stopNames.includes(s)).map(s => `
+          <button onclick="selectBusStop('${s}')" class="px-2.5 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition cursor-pointer text-center ${s === busSelectedStop ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">${s}</button>
+        `).join('');
+      }
+
+      ['stop', 'full'].forEach(m => {
+        const btn = document.getElementById(`busViewBtn-${m}`);
+        if (!btn) return;
+        btn.className = m === busViewMode
+          ? 'px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm cursor-pointer'
+          : 'px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer';
+      });
+
+      const stopObj = route.stops.find(s => s.name === busSelectedStop) || route.stops[0];
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+
+      const times = route.departures
+        .map((dep, idx) => {
+          if (dep.isOuting && !BUS_OUTING_STOPS.has(stopObj.name)) return null;
+          const abs = busTimeToAbsMin(dep.start) + stopObj.offset;
+          return { idx, label: dep.label, time: absMinToHHMM(abs), abs, diff: abs - nowMin, isOuting: dep.isOuting };
+        })
+        .filter(Boolean);
+
+      const upcoming = times.filter(t => t.diff >= 0);
+      const nextBus = upcoming[0] || null;
+
+      const bannerEl = document.getElementById('busNextBanner');
+      if (bannerEl) {
+        if (nextBus) {
+          const next3 = upcoming.slice(0, 3).map((t, idx) =>
+            `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl ${idx === 0 ? 'bg-blue-600 text-white shadow-sm' : t.isOuting ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-white text-slate-800 border border-blue-200'} text-xs sm:text-sm font-bold"><span class="text-[11px] ${idx === 0 ? 'text-blue-100' : 'text-slate-500'}">${t.label}</span><span class="font-mono">${t.time}</span><span class="${idx === 0 ? 'text-yellow-200' : 'text-blue-600'}">(${t.diff === 0 ? '곧 도착' : `${t.diff}분 후`})</span></span>`
+          ).join('');
+          bannerEl.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="text-xs sm:text-sm font-extrabold text-blue-900">${route.title} · <span class="underline">${stopObj.name}</span> 다음 버스</div>
+              <div class="text-xs font-mono font-semibold text-blue-700">현재 ${absMinToHHMM(nowMin)}</div>
+            </div>
+            <div class="flex flex-wrap gap-2">${next3}</div>
+          `;
+        } else {
+          bannerEl.innerHTML = `<div class="text-xs sm:text-sm font-bold text-slate-600">${route.title} · ${stopObj.name} 정류장의 금일 운행이 종료되었습니다.</div>`;
+        }
+      }
+
+      const cardGrid = document.getElementById('busStopCardGrid');
+      const fullWrap = document.getElementById('busFullTableWrap');
+      if (busViewMode === 'stop') {
+        cardGrid?.classList.remove('hidden');
+        fullWrap?.classList.add('hidden');
+        if (cardGrid) {
+          cardGrid.innerHTML = times.map(t => {
+            const isNext = nextBus && t.idx === nextBus.idx;
+            const passed = t.diff < 0;
+            const cls = isNext
+              ? 'bg-blue-600 text-white border-blue-700 shadow-sm'
+              : t.isOuting
+                ? 'bg-amber-50 text-amber-900 border-amber-300'
+                : passed
+                  ? 'bg-slate-50 text-slate-400 border-slate-100'
+                  : 'bg-white text-slate-800 border-slate-200';
+            return `
+              <div class="rounded-xl border p-2.5 text-center ${cls}">
+                <div class="text-[11px] font-bold ${isNext ? 'text-blue-100' : 'text-slate-400'}">${t.label}</div>
+                <div class="font-mono text-sm font-extrabold mt-0.5">${t.time}</div>
+              </div>
+            `;
+          }).join('');
+        }
+      } else {
+        cardGrid?.classList.add('hidden');
+        fullWrap?.classList.remove('hidden');
+        if (fullWrap) {
+          const nextIdx = nextBus ? nextBus.idx : -1;
+          fullWrap.innerHTML = `
+            <table class="w-full text-xs text-center whitespace-nowrap">
+              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 sticky top-0 z-10">
+                <tr>
+                  <th class="px-2.5 py-2.5 sticky left-0 bg-slate-50 border-r border-slate-200">회차</th>
+                  ${route.stops.map(s => `<th class="px-2.5 py-2.5 ${s.name === stopObj.name ? 'bg-blue-100 text-blue-800' : ''}">${s.name}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 bg-white">
+                ${route.departures.map((dep, rIdx) => {
+                  const isNextRow = rIdx === nextIdx;
+                  return `
+                    <tr class="${isNextRow ? 'bg-blue-50' : dep.isOuting ? 'bg-amber-50/50' : ''}">
+                      <td class="px-2.5 py-2 font-bold sticky left-0 border-r border-slate-200 ${isNextRow ? 'bg-blue-100 text-blue-800' : 'bg-white text-slate-700'}">${dep.label}</td>
+                      ${route.stops.map(s => {
+                        if (dep.isOuting && !BUS_OUTING_STOPS.has(s.name)) return `<td class="px-2.5 py-2 text-slate-300">-</td>`;
+                        const hhmm = absMinToHHMM(busTimeToAbsMin(dep.start) + s.offset);
+                        const isTargetCell = isNextRow && s.name === stopObj.name;
+                        return `<td ${isTargetCell ? 'id="busNextTargetCell"' : ''} class="px-2.5 py-2 font-mono ${isTargetCell ? 'bg-blue-600 text-white font-extrabold rounded-md' : s.name === stopObj.name ? 'bg-blue-50/60 font-bold text-slate-900' : 'text-slate-600'}">${hhmm}</td>`;
+                      }).join('')}
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          `;
+          setTimeout(() => {
+            document.getElementById('busNextTargetCell')?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+          }, 50);
+        }
+      }
+    }
 
     // -------------------------------------------------------------------------
     // 성과제 15회차 생성 모델 (1~14: 2026-09-04 시작 42일 주기, 15: 2028-03-03 고정)
@@ -662,38 +1637,102 @@
       const nextSeong = getNextSeongInfo();
 
       document.getElementById('kpiCards').innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-medium text-slate-500">전역일 (${DISCHARGE_DATE})</div>
-          <div class="mt-2 text-2xl font-extrabold text-slate-900">${dLabel}</div>
-          <div class="mt-1 text-[11px] text-slate-400">대구공항 주·야1·야2·비1·비2</div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 truncate">전역일 (${DISCHARGE_DATE})</div>
+          <div class="mt-1.5 text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">${dLabel}</div>
+          <div class="mt-1 text-[11px] sm:text-xs text-slate-400 truncate">대구공항 주·야1·야2·비1·비2</div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-medium text-slate-500">성과제 잔여 (총 15회)</div>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span class="text-xl sm:text-2xl font-extrabold text-indigo-600">2박3일 ${st.remain3}회</span>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 truncate">성과제 잔여 (총 15회)</div>
+          <div class="mt-1.5 flex items-baseline gap-2">
+            <span class="text-lg sm:text-2xl font-extrabold text-indigo-600 leading-tight">2박3일 ${st.remain3}회</span>
           </div>
-          <div class="mt-1 text-[11px] font-semibold text-indigo-600">${nextSeong.shortText || nextSeong.label}</div>
-          <div class="mt-0.5 text-[11px] text-slate-500">1일형(15회차) 잔여: <strong>${st.remain1}회</strong></div>
+          <div class="mt-1 text-[11px] sm:text-xs font-semibold text-indigo-600 truncate">${nextSeong.shortText || nextSeong.label}</div>
+          <div class="mt-0.5 text-[11px] sm:text-xs text-slate-500">1일형(15회차): <strong>${st.remain1}회</strong></div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-medium text-slate-500">계급별 연가 잔여 (총 28일)</div>
-          <div class="mt-2 text-2xl font-extrabold text-sky-600">${st.totalAnnualRemain}일</div>
-          <div class="mt-1 text-[11px] text-slate-500">이·일병 ${10 - st.rankUsed.pfc} · 상병 ${8 - st.rankUsed.cpl} · 병장 ${10 - st.rankUsed.sgt}</div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 truncate">계급별 연가 잔여 (28일)</div>
+          <div class="mt-1.5 text-xl sm:text-2xl font-extrabold text-sky-600 leading-tight">${st.totalAnnualRemain}일</div>
+          <div class="mt-1 text-[11px] sm:text-xs text-slate-500 leading-snug">이·일 ${10 - st.rankUsed.pfc} · 상 ${8 - st.rankUsed.cpl} · 병 ${10 - st.rankUsed.sgt}</div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-medium text-slate-500">포상 · 가점·마일리지</div>
-          <div class="mt-2 text-2xl font-extrabold text-emerald-600">포상 ${st.rewardRemain}일</div>
-          <div class="mt-1 text-[11px] text-slate-500">통합 점수 ${st.meritBalance}점</div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 truncate">포상 · 가점·마일리지</div>
+          <div class="mt-1.5 text-xl sm:text-2xl font-extrabold text-emerald-600 leading-tight">포상 ${st.rewardRemain}일</div>
+          <div class="mt-1 text-[11px] sm:text-xs text-slate-500">통합 점수 ${st.meritBalance}점</div>
         </div>
       `;
     }
 
+    function renderCustomDDays() {
+      const bar = document.getElementById('customDDayBar');
+      if (!bar) return;
+      const today = getTodayStr();
+      const list = [...(data.ddays || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      const chips = list.map(item => {
+        const diff = diffDays(today, item.date);
+        const dText = diff > 0 ? `D-${diff}` : diff === 0 ? 'D-Day!' : `D+${Math.abs(diff)}`;
+        const badgeStyle = diff === 0
+          ? 'bg-rose-600 text-white'
+          : diff > 0
+            ? 'bg-blue-600 text-white'
+            : 'bg-slate-400 text-white';
+        return `
+          <div class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <span class="font-semibold text-slate-800">${item.title}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${badgeStyle}">${dText}</span>
+            <span class="hidden sm:inline text-[10px] font-mono text-slate-400">${item.date}</span>
+            <button onclick="deleteCustomDDay('${item.id}')" title="삭제" class="ml-0.5 p-0.5 text-slate-400 hover:text-rose-600 font-bold cursor-pointer leading-none">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      bar.innerHTML = `
+        <span class="text-[11px] font-bold text-slate-500 shrink-0">📌 내 D-Day</span>
+        ${chips || `<span class="text-[11px] text-slate-400">등록된 디데이가 없습니다.</span>`}
+        <button onclick="openDDayModal()" class="ml-auto px-2.5 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-bold transition cursor-pointer whitespace-nowrap">
+          ＋ D-Day 추가
+        </button>
+      `;
+    }
+
+    function openDDayModal() {
+      document.getElementById('ddayTitleInput').value = '';
+      if (!document.getElementById('ddayDateInput').value) {
+        document.getElementById('ddayDateInput').value = getTodayStr();
+      }
+      openModal('ddayModal');
+    }
+
+    function addCustomDDay() {
+      const title = document.getElementById('ddayTitleInput').value.trim();
+      const date = document.getElementById('ddayDateInput').value;
+      if (!title || !date) {
+        showToast('일정 이름과 목표 날짜를 모두 입력해 주세요.');
+        return;
+      }
+      if (!Array.isArray(data.ddays)) data.ddays = [];
+      data.ddays.push({ id: genId(), title, date });
+      saveData();
+      closeModal('ddayModal');
+      renderAll();
+      showToast(`'${title}' D-Day가 추가되었습니다.`);
+    }
+
+    function deleteCustomDDay(id) {
+      data.ddays = (data.ddays || []).filter(x => x.id !== id);
+      saveData();
+      renderAll();
+      showToast('D-Day가 삭제되었습니다.');
+    }
+
     function renderRuleAlerts() {
-      const warnings = validateAllRules();
       const el = document.getElementById('ruleAlertBanner');
+      if (!el) return;
+      const warnings = validateAllRules();
       if (warnings.length === 0) {
         el.classList.add('hidden');
         el.innerHTML = '';
@@ -732,10 +1771,15 @@
       const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
       const todayStr = getTodayStr();
       const genMap = getSeongGenMap();
+      const ddayMap = {};
+      (data.ddays || []).forEach(item => {
+        if (!ddayMap[item.date]) ddayMap[item.date] = [];
+        ddayMap[item.date].push(item.title);
+      });
 
       let html = '';
       for (let i = 0; i < firstDay; i++) {
-        html += `<div class="min-h-[70px] sm:min-h-[88px] rounded-xl bg-slate-50/70 border border-slate-100"></div>`;
+        html += `<div class="min-h-[72px] sm:min-h-[92px] rounded-xl bg-slate-50/70 border border-slate-100"></div>`;
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
@@ -743,12 +1787,13 @@
         const shift = getShift(dStr);
         const ev = data.events[dStr];
         const gen = genMap[dStr];
+        const dayDDays = ddayMap[dStr] || [];
         const isToday = dStr === todayStr;
         const isDischarge = dStr === DISCHARGE_DATE;
         const dow = new Date(viewYear, viewMonth - 1, day).getDay();
         const numColor = dow === 0 ? 'text-rose-500' : dow === 6 ? 'text-blue-500' : 'text-slate-800';
 
-        const meta = ev ? TYPE_META[ev.type] : null;
+        const meta = ev ? (TYPE_META[ev.type] || TYPE_META.outing) : null;
         const bgClass = isDischarge
           ? 'bg-slate-900 border-slate-900 text-white'
           : meta
@@ -768,21 +1813,24 @@
           evShortLabel = '연가';
         }
         if (ev?.type === 'exam') evShortLabel = '시험';
-        if (ev?.type === 'outing') evShortLabel = '외출';
+        if (ev?.type === 'outing') evShortLabel = '일반';
+        if (ev?.type === 'special_outing') evShortLabel = '특별';
+        if (ev?.type === 'visit_outing') evShortLabel = '면회';
 
         html += `
-          <button onclick="openEventModal('${dStr}')" class="min-h-[62px] sm:min-h-[88px] p-1 sm:p-1.5 rounded-lg sm:rounded-xl border ${bgClass} flex flex-col justify-between text-left transition active:scale-[0.98] cursor-pointer overflow-hidden">
+          <button onclick="openEventModal('${dStr}')" class="min-h-[72px] sm:min-h-[92px] p-1 sm:p-1.5 rounded-xl border ${bgClass} flex flex-col justify-between text-left transition active:scale-[0.98] cursor-pointer overflow-hidden">
             <div class="flex items-center justify-between w-full leading-none gap-0.5">
-              <span class="text-[11px] sm:text-xs font-bold ${isDischarge ? 'text-white' : numColor}">${day}</span>
-              <span class="text-[9px] sm:text-[10px] ${isDischarge ? 'text-slate-300' : SHIFT_STYLE[shift]}">${shift}</span>
+              <span class="text-xs sm:text-sm font-bold ${isDischarge ? 'text-white' : numColor}">${day}</span>
+              <span class="text-[10px] sm:text-[11px] ${isDischarge ? 'text-slate-300' : SHIFT_STYLE[shift]}">${shift}</span>
             </div>
 
             <div class="w-full space-y-0.5 mt-1">
-              ${gen ? `<div class="text-[8px] sm:text-[9px] font-bold text-yellow-800 bg-yellow-100 border border-yellow-300 rounded px-0.5 sm:px-1 py-0.5 text-center truncate"><span class="sm:hidden">✨#${gen.cycle}</span><span class="hidden sm:inline">✨성과제 #${gen.cycle}</span></div>` : ''}
-              ${isDischarge ? `<div class="text-[9px] sm:text-[10px] font-bold text-slate-950 bg-yellow-400 rounded px-0.5 sm:px-1 py-0.5 text-center truncate">전역</div>` : ''}
+              ${dayDDays.length ? `<div class="text-[10px] leading-tight font-bold text-blue-800 bg-blue-100 border border-blue-200 rounded px-1 py-0.5 text-center truncate">📌${dayDDays[0]}${dayDDays.length > 1 ? ` +${dayDDays.length - 1}` : ''}</div>` : ''}
+              ${gen ? `<div class="text-[10px] leading-tight font-bold text-yellow-800 bg-yellow-100 border border-yellow-300 rounded px-1 py-0.5 text-center truncate"><span class="sm:hidden">✨#${gen.cycle}</span><span class="hidden sm:inline">✨성과제 #${gen.cycle}</span></div>` : ''}
+              ${isDischarge ? `<div class="text-[10px] sm:text-xs leading-tight font-bold text-slate-950 bg-yellow-400 rounded px-1 py-0.5 text-center truncate">전역</div>` : ''}
               ${ev && !isDischarge ? `
-                <div class="text-[9px] sm:text-[10px] font-bold rounded px-0.5 sm:px-1 py-0.5 text-center truncate ${meta.badge}"><span class="sm:hidden">${evShortLabel}</span><span class="hidden sm:inline">${evLabel}</span></div>
-                ${ev.note ? `<div class="hidden sm:block text-[9px] text-center truncate font-medium ${meta.text}">${ev.note}</div>` : ''}
+                <div class="text-[10px] sm:text-[11px] leading-tight font-bold rounded px-1 py-0.5 text-center truncate ${meta.badge}"><span class="sm:hidden">${evShortLabel}</span><span class="hidden sm:inline">${evLabel}</span></div>
+                ${ev.note ? `<div class="hidden sm:block text-[10px] text-center truncate font-medium ${meta.text}">${ev.note}</div>` : ''}
               ` : ''}
             </div>
           </button>
@@ -868,112 +1916,144 @@
       const visibleCycles = hideUsed ? cycles.filter(c => !c.used) : cycles;
       document.getElementById('seongSummaryBadge').textContent = `사용 ${usedCount} / 총 15회`;
       document.getElementById('seongNextDDayLine').textContent = nextSeong.label;
+
       document.getElementById('seongCycleTableBody').innerHTML = visibleCycles.length
         ? visibleCycles.map(c => {
-            const diff = diffDays(todayStr, c.genDate);
-            const dDayBadge = diff < 0
-              ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-semibold">생성완료</span>`
-              : diff === 0
-                ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">D-Day!</span>`
-                : `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">D-${diff}</span>`;
+            const isPast = c.genDate <= todayStr;
+            const statusBadge = c.used
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">사용 완료</span>`
+              : isPast
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">사용 가능</span>`
+                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">생성 예정</span>`;
+            let rangeText = '-';
+            if (c.extendedRange) {
+              const { start, end, days } = c.extendedRange;
+              rangeText = start === end ? `${start} (1일)` : `${start} ~ ${end} (${days}일)`;
+            }
             return `
-            <tr class="${c.used ? 'bg-indigo-50/40' : ''}">
-              <td class="px-3 py-2 font-bold text-slate-900">#${c.cycle}</td>
-              <td class="px-3 py-2 font-mono text-slate-700">${c.genDate} ${dDayBadge}</td>
-              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.cycle === 15 ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}">${c.type}</span></td>
-              <td class="px-3 py-2">${c.used ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">사용됨</span>` : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">사용 가능</span>`}</td>
-              <td class="px-3 py-2 font-mono text-[11px] text-slate-600">${c.used && c.extendedRange ? (c.extendedRange.start === c.extendedRange.end ? c.extendedRange.start : `${c.extendedRange.start} ~ ${c.extendedRange.end} (${c.extendedRange.days}일)`) : '-'}</td>
-            </tr>
-          `;
+              <tr class="${c.used ? 'bg-emerald-50/40' : ''}">
+                <td class="px-3 py-2 font-bold text-slate-800">#${c.cycle}</td>
+                <td class="px-3 py-2 font-mono text-slate-600">${c.genDate}</td>
+                <td class="px-3 py-2 text-slate-700">${c.type}</td>
+                <td class="px-3 py-2">${statusBadge}</td>
+                <td class="px-3 py-2 font-mono text-slate-700">${rangeText}</td>
+              </tr>
+            `;
           }).join('')
-        : `<tr><td colspan="5" class="px-3 py-6 text-center text-xs text-slate-400">남은 미사용 성과제가 없습니다.</td></tr>`;
+        : `<tr><td colspan="5" class="px-3 py-6 text-center text-xs text-slate-400">표시할 성과제 회차가 없습니다.</td></tr>`;
+    }
+
+    function getGroupedEvents() {
+      const sortedDates = Object.keys(data.events).sort();
+      const groups = [];
+      let i = 0;
+      while (i < sortedDates.length) {
+        const start = sortedDates[i];
+        const ev = data.events[start];
+        let end = start;
+        let count = 1;
+        while (
+          i + 1 < sortedDates.length &&
+          diffDays(end, sortedDates[i + 1]) === 1 &&
+          data.events[sortedDates[i + 1]].type === ev.type &&
+          data.events[sortedDates[i + 1]].seongCycle === ev.seongCycle &&
+          data.events[sortedDates[i + 1]].rank === ev.rank &&
+          (data.events[sortedDates[i + 1]].note || '') === (ev.note || '')
+        ) {
+          i++;
+          end = sortedDates[i];
+          count++;
+        }
+        groups.push({ start, end, count, ev });
+        i++;
+      }
+      return { sortedDates, groups };
     }
 
     function renderBackupTab() {
-      const sortedDates = Object.keys(data.events).sort();
-      document.getElementById('totalEventCount').textContent = `${sortedDates.length}일 등록됨`;
+      const { sortedDates, groups } = getGroupedEvents();
+      document.getElementById('totalEventCount').textContent = `${groups.length}건 (총 ${sortedDates.length}일)`;
 
-      document.getElementById('eventListContainer').innerHTML = sortedDates.length
-        ? sortedDates.map(d => {
-            const ev = data.events[d];
-            const meta = TYPE_META[ev.type];
-            const shift = getShift(d);
+      document.getElementById('eventListContainer').innerHTML = groups.length
+        ? groups.map(g => {
+            const { start, end, count, ev } = g;
+            const meta = TYPE_META[ev.type] || TYPE_META.outing;
             let detail = meta.label;
             if (ev.type === 'yeonga' && ev.rank) detail += `(${RANK_META[ev.rank].label})`;
             if (ev.type === 'seong' && ev.seongCycle) detail += ` #${ev.seongCycle}`;
+            const dateLabel = start === end
+              ? `${start} <span class="text-[10px] font-normal ${SHIFT_STYLE[getShift(start)]}">(${getShift(start)})</span>`
+              : `${start} ~ ${end} <span class="text-[10px] font-semibold text-slate-500">(${count}일)</span>`;
             return `
-              <div class="flex items-center justify-between px-3.5 py-2.5 text-xs">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-mono font-bold text-slate-800">${d}</span>
-                  <span class="text-[10px] ${SHIFT_STYLE[shift]}">(${shift})</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${meta.badge}">${detail}</span>
-                  ${ev.note ? `<span class="text-slate-500">${ev.note}</span>` : ''}
+              <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs hover:bg-white transition">
+                <div class="flex items-center gap-2 flex-wrap min-w-0">
+                  <span class="font-mono font-bold text-slate-800 whitespace-nowrap">${dateLabel}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${meta.badge}">${detail}</span>
+                  ${ev.note ? `<span class="text-slate-500 truncate">${ev.note}</span>` : ''}
                 </div>
-                <button onclick="removeSingleEvent('${d}')" class="text-rose-500 hover:text-rose-700 font-semibold cursor-pointer">삭제</button>
+                <button onclick="removeEventRange('${start}','${end}')" class="text-rose-500 hover:text-rose-700 font-semibold cursor-pointer shrink-0">삭제</button>
               </div>
             `;
           }).join('')
         : `<div class="p-6 text-xs text-slate-400 text-center">등록된 일정이 없습니다.</div>`;
 
       const st = calcStats();
+      const nasakaComputed = computeHanaBxLedger(data.nasakaLedger);
       const lines = [
-        `[대구공항 휴가 달력 요약] 전역일: ${DISCHARGE_DATE}`,
+        `[아카시아에서 살아남기 요약] 전역일: ${DISCHARGE_DATE}`,
         `성과제: 2박3일 잔여 ${st.remain3}/14회 · 1일형 잔여 ${st.remain1}/1회`,
         `연가: 이·일병 ${10 - st.rankUsed.pfc}/10 · 상병 ${8 - st.rankUsed.cpl}/8 · 병장 ${10 - st.rankUsed.sgt}/10`,
         `포상: 잔여 ${st.rewardRemain}/${st.rewardTotal}일 (가점·마일리지 통합 ${st.meritBalance}점)`,
+        `하나 나사카 BX 누적: 전 ${fmtWon(nasakaComputed.grand.rawTotal)} → 캐시백 -${fmtWon(nasakaComputed.grand.cashbackTotal)} → 최종 ${fmtWon(nasakaComputed.grand.finalTotal)} (${nasakaComputed.grand.count}건)`,
         ``,
         `■ 등록된 일정`
       ];
 
-      if (sortedDates.length === 0) {
+      if (groups.length === 0) {
         lines.push('(등록된 일정 없음)');
       } else {
-        let i = 0;
-        while (i < sortedDates.length) {
-          const start = sortedDates[i];
-          const ev = data.events[start];
-          let end = start;
-          let count = 1;
-          while (
-            i + 1 < sortedDates.length &&
-            diffDays(end, sortedDates[i + 1]) === 1 &&
-            data.events[sortedDates[i + 1]].type === ev.type &&
-            data.events[sortedDates[i + 1]].seongCycle === ev.seongCycle &&
-            data.events[sortedDates[i + 1]].rank === ev.rank &&
-            data.events[sortedDates[i + 1]].note === ev.note
-          ) {
-            i++;
-            end = sortedDates[i];
-            count++;
-          }
+        groups.forEach(({ start, end, count, ev }) => {
+          const meta = TYPE_META[ev.type] || TYPE_META.outing;
           const rangeText = start === end ? start : `${start}~${end} (${count}일)`;
-          let lbl = TYPE_META[ev.type].label;
+          let lbl = meta.label;
           if (ev.type === 'yeonga' && ev.rank) lbl += `(${RANK_META[ev.rank].label})`;
           if (ev.type === 'seong' && ev.seongCycle) lbl += ` #${ev.seongCycle}`;
           lines.push(`${rangeText} : ${lbl}${ev.note ? ` - ${ev.note}` : ''}`);
-          i++;
-        }
+        });
+      }
+
+      if (data.ddays && data.ddays.length > 0) {
+        lines.push('', '■ 내 D-Day');
+        const today = getTodayStr();
+        [...data.ddays].sort((a, b) => a.date.localeCompare(b.date)).forEach(d => {
+          const diff = diffDays(today, d.date);
+          const dText = diff > 0 ? `D-${diff}` : diff === 0 ? 'D-Day!' : `D+${Math.abs(diff)}`;
+          lines.push(`${d.date} (${dText}) : ${d.title}`);
+        });
       }
       document.getElementById('summaryTextBox').textContent = lines.join('\n');
     }
 
     function renderAll() {
-      ['calendar', 'manage', 'backup'].forEach(t => {
+      ['calendar', 'manage', 'bus', 'nasaka', 'backup'].forEach(t => {
         const btn = document.getElementById(`tabBtn-${t}`);
         const view = document.getElementById(`view-${t}`);
         if (t === activeTab) {
-          btn.className = 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer whitespace-nowrap';
+          btn.className = 'flex-1 sm:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer whitespace-nowrap';
           view.classList.remove('hidden');
         } else {
-          btn.className = 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap';
+          btn.className = 'flex-1 sm:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap';
           view.classList.add('hidden');
         }
       });
 
       renderKPIs();
+      renderCustomDDays();
       renderRuleAlerts();
       if (activeTab === 'calendar') renderCalendar();
       if (activeTab === 'manage') renderManageTab();
+      if (activeTab === 'bus') renderBusTab();
+      if (activeTab === 'nasaka') renderNasakaTab();
       if (activeTab === 'backup') renderBackupTab();
     }
 
@@ -1232,14 +2312,21 @@
       showToast('일정이 삭제되었습니다.');
     }
 
-    // -------------------------------------------------------------------------
-    // 가점 / 포상 / 마일리지 핸들러
-    // -------------------------------------------------------------------------
-    function saveSettings() {
-      data.settings.meritThreshold = Math.max(1, Number(document.getElementById('meritThresholdInput').value) || 15);
-      data.settings.autoConvertMerit = document.getElementById('autoConvertToggle').checked;
+    function removeEventRange(start, end) {
+      let cur = start;
+      let count = 0;
+      while (cur <= end && count < 120) {
+        if (data.events[cur]?.rewardId) {
+          const rw = data.rewards.find(r => r.id === data.events[cur].rewardId);
+          if (rw) rw.useDate = '';
+        }
+        delete data.events[cur];
+        cur = addDays(cur, 1);
+        count++;
+      }
       saveData();
       renderAll();
+      showToast(count > 1 ? `${count}일 일정이 삭제되었습니다.` : '일정이 삭제되었습니다.');
     }
 
     function addMerit() {
@@ -1284,6 +2371,16 @@
       data.meritLogs = data.meritLogs.filter(x => x.id !== id);
       saveData();
       renderAll();
+    }
+
+    function saveSettings() {
+      const thresholdVal = Number(document.getElementById('meritThresholdInput')?.value) || 15;
+      const autoConvert = Boolean(document.getElementById('autoConvertToggle')?.checked);
+      data.settings.meritThreshold = Math.max(1, Math.min(100, thresholdVal));
+      data.settings.autoConvertMerit = autoConvert;
+      saveData();
+      renderAll();
+      showToast('설정이 저장되었습니다.');
     }
 
     function addManualReward() {
@@ -1389,6 +2486,9 @@
     window.addEventListener('DOMContentLoaded', () => {
       goToday();
       renderAll();
+      setInterval(() => {
+        if (activeTab === 'bus') renderBusTab();
+      }, 15000);
     });
   </script>
 
