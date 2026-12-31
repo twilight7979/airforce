@@ -1365,6 +1365,9 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const GOOGLE_CLIENT_ID = '172231235303-23fmf8jop41ln0et0n1iiojjprum6v6a.apps.googleusercontent.com';
+    const LOCAL_USER_KEY = 'rokaf_google_user_profile_v1';
+    const DRIVE_TOKEN_KEY = 'rokaf_google_drive_token_v1';
+    const DRIVE_FILE_NAME = 'rokaf_leave_data.json';
     // GitHub Pages 등 외부 배포 시 Firebase 콘솔에서 발급받은 설정값을 아래에 붙여넣으세요.
     const MANUAL_FIREBASE_CONFIG = {
       // apiKey: "여기에_API_KEY",
@@ -1377,6 +1380,8 @@
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     let app, auth, db;
     let currentUser = null;
+    let driveAccessToken = null;
+    let driveFileId = null;
     let tokenClient = null;
     let unsubscribeSnapshot = null;
     let isRemoteUpdating = false;
@@ -1412,106 +1417,130 @@
         loginBtn.classList.add('hidden');
         profileBox.classList.remove('hidden');
         profileBox.classList.add('flex');
-        nameText.textContent = user.displayName || user.email || 'Google 사용자';
-        if (user.photoURL) {
+        if (nameText) nameText.textContent = user.displayName || user.email || '사용자';
+        if (avatar && user.photoURL) {
           avatar.src = user.photoURL;
           avatar.classList.remove('hidden');
-        } else {
+        } else if (avatar) {
           avatar.classList.add('hidden');
         }
-        setSyncStatus('syncing', '동기화 연결 중...');
       } else {
         loginBtn.classList.remove('hidden');
         profileBox.classList.add('hidden');
         profileBox.classList.remove('flex');
-        setSyncStatus('local', user ? '임시 클라우드' : '로컬 모드');
       }
     }
 
-    function subscribeUserData(user) {
-      if (unsubscribeSnapshot) {
-        unsubscribeSnapshot();
-        unsubscribeSnapshot = null;
-      }
-      if (!db || !user) return;
-
-      const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'leave_calendar', 'main');
-      unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
-        if (snap.exists()) {
-          const remote = snap.data();
-          if (remote && remote.payload) {
-            isRemoteUpdating = true;
-            try {
-              const parsed = JSON.parse(remote.payload);
-              data = {
-                ...createDefaultData(),
-                ...parsed,
-                settings: { ...createDefaultData().settings, ...(parsed.settings || {}) }
-              };
-              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
-              renderAll();
-            } catch (e) {
-              console.error('Failed to parse cloud data:', e);
-            } finally {
-              isRemoteUpdating = false;
-            }
-          }
-          setSyncStatus('synced', '동기화 완료');
-        } else {
-          // 클라우드에 아직 데이터가 없으면 현재 로컬 데이터를 즉시 업로드
-          window.syncToCloud(data);
-        }
-      }, (err) => {
-        console.error('Firestore snapshot error:', err);
-        setSyncStatus('error', '동기화 오류');
+    async function findDriveFileId(token) {
+      const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and 'appDataFolder' in parents and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name)`, {
+        headers: { Authorization: `Bearer ${token}` }
       });
+      if (!res.ok) throw new Error('Drive file search failed');
+      const json = await res.json();
+      return json.files?.[0]?.id || null;
+    }
+
+    async function loadFromGoogleDrive(token) {
+      setSyncStatus('syncing', '드라이브 불러오는 중...');
+      try {
+        driveFileId = await findDriveFileId(token);
+        if (!driveFileId) {
+          // 드라이브에 아직 파일이 없으면 현재 로컬 데이터를 즉시 업로드
+          await saveToGoogleDrive(token, data);
+          return;
+        }
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('Drive file read failed');
+        const remote = await res.json();
+        isRemoteUpdating = true;
+        try {
+          data = {
+            ...createDefaultData(),
+            ...remote,
+            settings: { ...createDefaultData().settings, ...(remote.settings || {}) }
+          };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+          renderAll();
+        } finally {
+          isRemoteUpdating = false;
+        }
+        setSyncStatus('synced', 'Google Drive 동기화 완료');
+      } catch (err) {
+        console.error('Google Drive load error:', err);
+        setSyncStatus('error', '드라이브 연결 오류');
+      }
+    }
+
+    async function saveToGoogleDrive(token, payloadObj) {
+      const content = JSON.stringify(payloadObj);
+      if (!driveFileId) {
+        driveFileId = await findDriveFileId(token);
+      }
+      if (driveFileId) {
+        const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`, {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: content
+        });
+        if (!res.ok) throw new Error('Drive file update failed');
+      } else {
+        const metadata = { name: DRIVE_FILE_NAME, parents: ['appDataFolder'] };
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+        form.append('file', new Blob([content], { type: 'application/json' }));
+        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: form
+        });
+        if (!res.ok) throw new Error('Drive file create failed');
+        const created = await res.json();
+        driveFileId = created.id || null;
+      }
+      setSyncStatus('synced', 'Google Drive 동기화 완료');
     }
 
     window.syncToCloud = function (payloadObj) {
-      if (isRemoteUpdating || !db || !currentUser) return;
-      clearTimeout(syncTimeout);
-      setSyncStatus('syncing', '저장 중...');
-      syncTimeout = setTimeout(async () => {
-        try {
-          const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'leave_calendar', 'main');
-          await setDoc(docRef, {
-            payload: JSON.stringify(payloadObj),
-            updatedAt: Date.now()
-          });
-          setSyncStatus('synced', '동기화 완료');
-        } catch (err) {
-          console.error('Cloud save error:', err);
-          setSyncStatus('error', '저장 실패');
-        }
-      }, 300);
-    };
+      if (isRemoteUpdating) return;
 
-    window.handleGoogleLogin = async function () {
-      if (auth) {
-        try {
-          const provider = new GoogleAuthProvider();
-          provider.setCustomParameters({ prompt: 'select_account' });
-          await signInWithPopup(auth, provider);
-          showToast('Google 계정으로 로그인되었습니다! 실시간 동기화가 시작됩니다.');
-          return;
-        } catch (err) {
-          console.error('Firebase Google login error:', err);
-        }
-      }
-
-      // Firebase 설정이 없는 환경(GitHub Pages 등)에서는 OAuth2 팝업(TokenClient) 우선 실행
-      if (tokenClient) {
-        tokenClient.requestAccessToken({ prompt: 'select_account' });
+      // 1) Firebase Firestore 동기화 (설정된 경우)
+      if (db && currentUser) {
+        clearTimeout(syncTimeout);
+        setSyncStatus('syncing', '저장 중...');
+        syncTimeout = setTimeout(async () => {
+          try {
+            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'leave_calendar', 'main');
+            await setDoc(docRef, {
+              payload: JSON.stringify(payloadObj),
+              updatedAt: Date.now()
+            });
+            setSyncStatus('synced', '동기화 완료');
+          } catch (err) {
+            console.error('Cloud save error:', err);
+            setSyncStatus('error', '저장 실패');
+          }
+        }, 300);
         return;
       }
 
-      if (!window.google?.accounts?.oauth2) {
-        showToast('Google 로그인 스크립트를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.');
-        return;
-      }
-      initTokenClient();
-      if (tokenClient) {
-        tokenClient.requestAccessToken({ prompt: 'select_account' });
+      // 2) Google Drive appDataFolder 동기화 (Firebase 없이 Client ID만 있는 경우)
+      if (driveAccessToken) {
+        clearTimeout(syncTimeout);
+        setSyncStatus('syncing', '드라이브 저장 중...');
+        syncTimeout = setTimeout(async () => {
+          try {
+            await saveToGoogleDrive(driveAccessToken, payloadObj);
+          } catch (err) {
+            console.error('Google Drive save error:', err);
+            setSyncStatus('error', '드라이브 저장 실패');
+          }
+        }, 400);
       }
     };
 
@@ -1528,6 +1557,12 @@
         }
       }
       currentUser = null;
+      driveAccessToken = null;
+      driveFileId = null;
+      try {
+        localStorage.removeItem(LOCAL_USER_KEY);
+        localStorage.removeItem(DRIVE_TOKEN_KEY);
+      } catch (e) {}
       updateAuthUI(null);
       setSyncStatus('local', '로컬 모드');
       showToast('로그아웃되었습니다.');
@@ -1552,9 +1587,11 @@
       }
       tokenClient = window.google.accounts.oauth2.initTokenClient({
         client_id: GOOGLE_CLIENT_ID,
-        scope: 'openid profile email',
+        scope: 'openid profile email https://www.googleapis.com/auth/drive.appdata',
         callback: async (tokenResponse) => {
           if (!tokenResponse?.access_token) return;
+          driveAccessToken = tokenResponse.access_token;
+          try { localStorage.setItem(DRIVE_TOKEN_KEY, driveAccessToken); } catch (e) {}
           try {
             const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
               headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
@@ -1567,9 +1604,10 @@
               photoURL: info.picture,
               isAnonymous: false
             };
+            try { localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
             updateAuthUI(currentUser);
-            setSyncStatus('local', 'Google 로그인 (로컬 저장)');
-            showToast(`${currentUser.displayName}님으로 로그인되었습니다!`);
+            await loadFromGoogleDrive(driveAccessToken);
+            showToast(`${currentUser.displayName}님으로 로그인 & 드라이브 동기화 완료!`);
           } catch (err) {
             console.error('Google userinfo fetch error:', err);
             showToast('Google 프로필 정보를 가져오지 못했습니다.');
@@ -1622,6 +1660,7 @@
               photoURL: payload.picture,
               isAnonymous: false
             };
+            try { localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
             updateAuthUI(currentUser);
             setSyncStatus('local', 'Google 로그인 (로컬 저장)');
             showToast(`${currentUser.displayName}님으로 로그인되었습니다!`);
@@ -1643,16 +1682,34 @@
     async function initCloud() {
       // GitHub Pages 등에서도 버튼 클릭 시 즉시 팝업이 열리도록 OAuth2 TokenClient 초기화
       initTokenClient();
-      // Google OAuth 클라이언트 ID 기반 자동 로그인은 환경과 무관하게 항상 초기화
-      initGoogleOneTap();
 
       const hasEnvConfig = typeof __firebase_config !== 'undefined';
       const hasManualConfig = MANUAL_FIREBASE_CONFIG && Boolean(MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId);
 
       if (!hasEnvConfig && !hasManualConfig) {
-        setSyncStatus('local', '로컬 모드');
+        // Firebase 미설정 시 localStorage에 저장된 Google 로그인 프로필 및 Drive 토큰 자동 복원
+        try {
+          const savedUser = localStorage.getItem(LOCAL_USER_KEY);
+          const savedToken = localStorage.getItem(DRIVE_TOKEN_KEY);
+          if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+            updateAuthUI(currentUser);
+            if (savedToken) {
+              driveAccessToken = savedToken;
+              loadFromGoogleDrive(driveAccessToken);
+            } else {
+              setSyncStatus('local', 'Google 로그인 (로컬 저장)');
+            }
+          } else {
+            setSyncStatus('local', '로컬 모드');
+          }
+        } catch (e) {
+          setSyncStatus('local', '로컬 모드');
+        }
+        initGoogleOneTap();
         return;
       }
+      initGoogleOneTap();
       try {
         const firebaseConfig = hasEnvConfig ? JSON.parse(__firebase_config) : MANUAL_FIREBASE_CONFIG;
         app = initializeApp(firebaseConfig);
