@@ -63,6 +63,15 @@
               <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
               로컬 모드
             </span>
+            <button id="syncNowBtn" onclick="window.handleManualSync && window.handleManualSync()" title="지금 동기화 (드라이브 최신화)" class="hidden items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 text-slate-700 text-[11px] font-bold shadow-sm transition cursor-pointer whitespace-nowrap">
+              <span id="syncBtnDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+              <svg id="syncBtnIcon" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span class="hidden sm:inline">동기화</span>
+            </button>
             <button id="googleLoginBtn" onclick="window.handleGoogleLogin && window.handleGoogleLogin()" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-[11px] sm:text-xs font-bold shadow-sm transition cursor-pointer whitespace-nowrap">
               <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -1116,6 +1125,7 @@
     }
 
     function saveData() {
+      data.updatedAt = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       } catch (e) {
@@ -1386,10 +1396,12 @@
     let unsubscribeSnapshot = null;
     let isRemoteUpdating = false;
     let syncTimeout = null;
+    let lastAutoPullAt = 0;
 
     function setSyncStatus(state, text) {
       const badge = document.getElementById('syncStatusBadge');
-      if (!badge) return;
+      const dotEl = document.getElementById('syncBtnDot');
+      const iconEl = document.getElementById('syncBtnIcon');
       const styles = {
         local: 'bg-slate-100 text-slate-600 border-slate-200',
         syncing: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -1402,12 +1414,21 @@
         synced: 'bg-emerald-500',
         error: 'bg-rose-500'
       };
-      badge.className = `hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${styles[state] || styles.local}`;
-      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot[state] || dot.local}"></span>${text}`;
+      if (badge) {
+        badge.className = `hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${styles[state] || styles.local}`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot[state] || dot.local}"></span>${text}`;
+      }
+      if (dotEl) {
+        dotEl.className = `w-1.5 h-1.5 rounded-full ${dot[state] || dot.local}`;
+      }
+      if (iconEl) {
+        iconEl.classList.toggle('animate-spin', state === 'syncing');
+      }
     }
 
     function updateAuthUI(user) {
       const loginBtn = document.getElementById('googleLoginBtn');
+      const syncBtn = document.getElementById('syncNowBtn');
       const profileBox = document.getElementById('userProfileBox');
       const avatar = document.getElementById('userAvatar');
       const nameText = document.getElementById('userNameText');
@@ -1417,6 +1438,10 @@
         loginBtn.classList.add('hidden');
         profileBox.classList.remove('hidden');
         profileBox.classList.add('flex');
+        if (syncBtn) {
+          syncBtn.classList.remove('hidden');
+          syncBtn.classList.add('inline-flex');
+        }
         if (nameText) nameText.textContent = user.displayName || user.email || '사용자';
         if (avatar && user.photoURL) {
           avatar.src = user.photoURL;
@@ -1428,6 +1453,10 @@
         loginBtn.classList.remove('hidden');
         profileBox.classList.add('hidden');
         profileBox.classList.remove('flex');
+        if (syncBtn) {
+          syncBtn.classList.add('hidden');
+          syncBtn.classList.remove('inline-flex');
+        }
       }
     }
 
@@ -1442,14 +1471,14 @@
       return json.files?.[0]?.id || null;
     }
 
-    async function loadFromGoogleDrive(token) {
-      setSyncStatus('syncing', '드라이브 불러오는 중...');
+    async function loadFromGoogleDrive(token, { silent = false } = {}) {
+      setSyncStatus('syncing', '드라이브 확인 중...');
       try {
         driveFileId = await findDriveFileId(token);
         if (!driveFileId) {
-          // 드라이브에 아직 파일이 없으면 현재 로컬 데이터를 즉시 업로드
           await saveToGoogleDrive(token, data);
-          return;
+          if (!silent) showToast('구글 드라이브에 초기 데이터를 저장했습니다.');
+          return true;
         }
         const res = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
           headers: { Authorization: `Bearer ${token}` }
@@ -1457,6 +1486,17 @@
         if (res.status === 401) throw new Error('UNAUTHORIZED');
         if (!res.ok) throw new Error('Drive file read failed');
         const remote = await res.json();
+
+        const localTs = Number(data.updatedAt || 0);
+        const remoteTs = Number(remote.updatedAt || 0);
+
+        // 로컬이 더 최신이면 드라이브로 업로드, 드라이브가 더 최신(또는 동일)이면 불러오기
+        if (localTs > remoteTs) {
+          await saveToGoogleDrive(token, data);
+          if (!silent) showToast('최신 수정 내역을 구글 드라이브에 반영했습니다!');
+          return true;
+        }
+
         isRemoteUpdating = true;
         try {
           data = {
@@ -1470,15 +1510,19 @@
           isRemoteUpdating = false;
         }
         setSyncStatus('synced', 'Google Drive 동기화 완료');
+        if (!silent) showToast('구글 드라이브에서 최신 데이터를 불러왔습니다!');
+        return true;
       } catch (err) {
         if (err.message === 'UNAUTHORIZED') {
           driveAccessToken = null;
           try { localStorage.removeItem(DRIVE_TOKEN_KEY); } catch (e) {}
-          setSyncStatus('local', '세션 만료 · 재로그인 필요');
-          return;
+          setSyncStatus('error', '세션 만료 · 🔄 눌러 재연결');
+          if (!silent) showToast('구글 드라이브 세션이 만료되었습니다. 🔄 버튼을 눌러 재연결해 주세요.');
+          return false;
         }
         console.error('Google Drive load error:', err);
         setSyncStatus('error', '드라이브 연결 오류');
+        return false;
       }
     }
 
@@ -1496,6 +1540,7 @@
           },
           body: content
         });
+        if (res.status === 401) throw new Error('UNAUTHORIZED');
         if (!res.ok) throw new Error('Drive file update failed');
       } else {
         const metadata = { name: DRIVE_FILE_NAME, parents: ['appDataFolder'] };
@@ -1507,6 +1552,7 @@
           headers: { Authorization: `Bearer ${token}` },
           body: form
         });
+        if (res.status === 401) throw new Error('UNAUTHORIZED');
         if (!res.ok) throw new Error('Drive file create failed');
         const created = await res.json();
         driveFileId = created.id || null;
@@ -1581,15 +1627,61 @@
           try {
             await saveToGoogleDrive(driveAccessToken, payloadObj);
           } catch (err) {
+            if (err.message === 'UNAUTHORIZED') {
+              driveAccessToken = null;
+              try { localStorage.removeItem(DRIVE_TOKEN_KEY); } catch (e) {}
+              setSyncStatus('error', '세션 만료 · 🔄 눌러 재연결');
+              showToast('드라이브 세션이 만료되어 로컬에만 저장됨. 상단 🔄 버튼을 눌러주세요.');
+              return;
+            }
             console.error('Google Drive save error:', err);
             setSyncStatus('error', '드라이브 저장 오류');
           }
-        }, 600);
+        }, 500);
+      } else if (currentUser && !currentUser.isAnonymous) {
+        setSyncStatus('error', '🔄 눌러 드라이브 연결');
       }
     };
 
+    window.handleManualSync = async function () {
+      if (db && currentUser) {
+        window.syncToCloud(data);
+        showToast('클라우드와 동기화 중입니다.');
+        return;
+      }
+      if (driveAccessToken) {
+        await loadFromGoogleDrive(driveAccessToken, { silent: false });
+        return;
+      }
+      // 토큰이 만료되었거나 One Tap으로만 로그인된 경우 즉시 Drive 권한 재연결
+      if (!tokenClient && window.google?.accounts?.oauth2) {
+        initTokenClient();
+      }
+      if (tokenClient) {
+        try {
+          tokenClient.requestAccessToken({ prompt: '' });
+        } catch (err) {
+          tokenClient.requestAccessToken({ prompt: 'select_account' });
+        }
+      } else {
+        showToast('Google 로그인을 먼저 진행해 주세요.');
+      }
+    };
+
+    // 다른 기기(모바일 ↔ PC)에서 수정 후 탭으로 돌아오면 자동으로 최신 데이터 확인
+    function triggerAutoPullIfNeeded() {
+      if (document.visibilityState === 'hidden') return;
+      if (!driveAccessToken) return;
+      const now = Date.now();
+      if (now - lastAutoPullAt < 8000) return;
+      lastAutoPullAt = now;
+      loadFromGoogleDrive(driveAccessToken, { silent: true });
+    }
+    document.addEventListener('visibilitychange', triggerAutoPullIfNeeded);
+    window.addEventListener('focus', triggerAutoPullIfNeeded);
+
     window.handleGoogleLogin = async function () {
-      // 1) Firebase가 설정된 경우 Firebase 팝업 로그인
+      // 1) Firebase Auth가 설정된 경우 팝업 로그인
       if (auth) {
         try {
           const provider = new GoogleAuthProvider();
@@ -1597,26 +1689,25 @@
           showToast('Google 계정으로 로그인되었습니다!');
           return;
         } catch (err) {
-          console.error('Firebase Google login error:', err);
-          showToast('로그인 팝업이 차단되었거나 취소되었습니다.');
+          console.error('Firebase Google sign-in error:', err);
+          showToast('Google 로그인에 실패했습니다. 팝업 차단을 확인해 주세요.');
           return;
         }
       }
 
-      // 2) Firebase 없이 Google OAuth2 + Drive 동기화 사용
+      // 2) Google OAuth2 팝업으로 로그인 + Google Drive 앱 데이터 권한 획득
       if (!tokenClient && window.google?.accounts?.oauth2) {
         initTokenClient();
       }
       if (tokenClient) {
         try {
           tokenClient.requestAccessToken({ prompt: 'select_account' });
+          return;
         } catch (err) {
-          console.error('Google OAuth2 popup error:', err);
-          showToast('Google 로그인 창을 열지 못했습니다.');
+          console.error('OAuth2 token request error:', err);
         }
-      } else {
-        showToast('Google 로그인 기능을 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
       }
+      showToast('Google 로그인 모듈을 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
     };
 
     window.handleGoogleLogout = async function () {
@@ -1624,11 +1715,11 @@
         unsubscribeSnapshot();
         unsubscribeSnapshot = null;
       }
-      if (auth && currentUser && !currentUser.isAnonymous) {
+      if (auth) {
         try {
           await signOut(auth);
         } catch (err) {
-          console.error('Firebase sign out error:', err);
+          console.error('Firebase sign-out error:', err);
         }
       }
       currentUser = null;
@@ -1771,9 +1862,9 @@
             updateAuthUI(currentUser);
             if (savedToken) {
               driveAccessToken = savedToken;
-              loadFromGoogleDrive(driveAccessToken);
+              loadFromGoogleDrive(driveAccessToken, { silent: true });
             } else {
-              setSyncStatus('local', 'Google 로그인 (로컬 저장)');
+              setSyncStatus('error', '🔄 눌러 드라이브 연결');
             }
           } else {
             setSyncStatus('local', '로컬 모드');
