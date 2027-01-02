@@ -55,6 +55,8 @@
     }
     .cal-conn-left { border-top-left-radius: 0.35rem !important; border-bottom-left-radius: 0.35rem !important; }
     .cal-conn-right { border-top-right-radius: 0.35rem !important; border-bottom-right-radius: 0.35rem !important; }
+    button:focus { outline: none; }
+    button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideUp { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -68,7 +70,7 @@
     html.dark .bg-white { background-color: #131c2e !important; }
     html.dark .bg-slate-50, html.dark .bg-slate-50\/70, html.dark .bg-slate-50\/40 { background-color: #182338 !important; }
     html.dark .bg-slate-100 { background-color: #1e293b !important; }
-    html.dark .bg-slate-200 { background-color: #334155 !important; }
+    html.dark .bg-slate-200, html.dark .bg-slate-200\/60 { background-color: #334155 !important; }
     html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-white:hover { background-color: #1e2b44 !important; }
     html.dark .hover\:bg-slate-100:hover, html.dark .hover\:bg-slate-200:hover { background-color: #283856 !important; }
     html.dark .border-slate-100, html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
@@ -77,9 +79,9 @@
     html.dark .text-slate-700, html.dark .text-slate-600 { color: #cbd5e1 !important; }
     html.dark .text-slate-500 { color: #94a3b8 !important; }
     html.dark .text-slate-400 { color: #64748b !important; }
-    html.dark .bg-blue-50, html.dark .bg-blue-50\/80, html.dark .bg-blue-50\/60, html.dark .bg-blue-50\/40 { background-color: rgba(37, 99, 235, 0.16) !important; }
+    html.dark .bg-blue-50, html.dark .bg-blue-50\/80, html.dark .bg-blue-50\/70, html.dark .bg-blue-50\/60, html.dark .bg-blue-50\/40, html.dark .bg-blue-100 { background-color: rgba(37, 99, 235, 0.18) !important; }
     html.dark .border-blue-100, html.dark .border-blue-200 { border-color: rgba(96, 165, 250, 0.35) !important; }
-    html.dark .text-blue-700, html.dark .text-blue-800, html.dark .text-blue-900 { color: #93c5fd !important; }
+    html.dark .text-blue-600, html.dark .text-blue-700, html.dark .text-blue-800, html.dark .text-blue-900 { color: #93c5fd !important; }
     html.dark .bg-indigo-50, html.dark .bg-indigo-100 { background-color: rgba(59, 130, 246, 0.18) !important; }
     html.dark .border-indigo-200, html.dark .border-indigo-300 { border-color: rgba(96, 165, 250, 0.38) !important; }
     html.dark .text-indigo-600, html.dark .text-indigo-700, html.dark .text-indigo-800 { color: #93c5fd !important; }
@@ -89,10 +91,10 @@
     html.dark .bg-emerald-50, html.dark .bg-emerald-50\/60, html.dark .bg-emerald-50\/40, html.dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.16) !important; }
     html.dark .border-emerald-200, html.dark .border-emerald-300 { border-color: rgba(52, 211, 153, 0.35) !important; }
     html.dark .text-emerald-600, html.dark .text-emerald-700, html.dark .text-emerald-800 { color: #6ee7b7 !important; }
-    html.dark .bg-amber-50, html.dark .bg-amber-50\/50, html.dark .bg-amber-100, html.dark .bg-yellow-100 { background-color: rgba(245, 158, 11, 0.18) !important; }
+    html.dark .bg-amber-50, html.dark .bg-amber-50\/60, html.dark .bg-amber-50\/50, html.dark .bg-amber-100, html.dark .bg-yellow-100 { background-color: rgba(245, 158, 11, 0.18) !important; }
     html.dark .border-amber-200, html.dark .border-amber-300, html.dark .border-yellow-300 { border-color: rgba(251, 191, 36, 0.38) !important; }
     html.dark .text-amber-800, html.dark .text-amber-900, html.dark .text-yellow-800 { color: #fcd34d !important; }
-    html.dark .bg-rose-50, html.dark .bg-rose-50\/35, html.dark .bg-rose-100 { background-color: rgba(244, 63, 94, 0.16) !important; }
+    html.dark .bg-rose-50, html.dark .bg-rose-50\/60, html.dark .bg-rose-50\/35, html.dark .bg-rose-100 { background-color: rgba(244, 63, 94, 0.16) !important; }
     html.dark .border-rose-100, html.dark .border-rose-200, html.dark .border-rose-300 { border-color: rgba(251, 113, 133, 0.35) !important; }
     html.dark .text-rose-600, html.dark .text-rose-700, html.dark .text-rose-800 { color: #fda4af !important; }
     html.dark .bg-purple-100 { background-color: rgba(217, 70, 239, 0.15) !important; }
@@ -108,14 +110,14 @@
 </head>
 <body class="min-h-screen pb-16">
 
-  <!-- 상단 고정 헤더 -->
+  <!-- 상단 고정 헤더 (전 해상도 · 로그인/비로그인 겹침 방지) -->
   <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
-      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5 xl:gap-4">
-        <!-- 1행: 로고/제목 + 우측 로그인·동기화 (모바일/태블릿에서 겹침 방지) -->
-        <div class="flex items-center justify-between gap-2 w-full xl:w-auto xl:contents">
-          <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 xl:order-1">
-            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 lg:gap-4">
+        <!-- 1행: 로고/제목 + 우측 컨트롤 -->
+        <div class="flex items-center justify-between gap-2 w-full lg:w-auto lg:contents">
+          <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 overflow-hidden lg:order-1">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
                 <line x1="16" y1="2" x2="16" y2="6"/>
@@ -123,29 +125,29 @@
                 <line x1="3" y1="10" x2="21" y2="10"/>
               </svg>
             </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <h1 class="text-[15px] sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">아카시아에서 살아남기</h1>
-                <span class="hidden md:inline-block px-2 py-0.5 text-[11px] font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-100 whitespace-nowrap">주·야1·야2·비1·비2</span>
+            <div class="min-w-0 overflow-hidden">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <h1 class="text-[15px] sm:text-[17px] font-extrabold tracking-tight text-slate-900 truncate">아카시아에서 살아남기</h1>
+                <span class="hidden sm:inline-block lg:hidden 2xl:inline-block px-2 py-0.5 text-[11px] font-semibold bg-blue-50 text-blue-700 rounded-full border border-blue-100 whitespace-nowrap shrink-0">주·야1·야2·비1·비2</span>
               </div>
-              <p class="hidden sm:block text-[11px] text-slate-500 whitespace-nowrap">성과제 15회 · 계급별 연가(28일) · 순환버스 · 나사카 통합 관리</p>
+              <p class="hidden sm:block text-[11px] text-slate-500 truncate">성과제 15회 · 연가 28일 · 순환버스 · 나사카</p>
             </div>
           </div>
 
-          <!-- 로그인/동기화 컨트롤 -->
-          <div id="authControls" class="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 xl:order-3">
-            <span id="syncStatusBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+          <!-- 우측 컨트롤 (로그인·동기화·다크모드·설정) -->
+          <div id="authControls" class="flex items-center justify-end gap-1.5 shrink-0 lg:order-3">
+            <span id="syncStatusBadge" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
               <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
               로컬 모드
             </span>
-            <button id="syncNowBtn" onclick="window.handleManualSync && window.handleManualSync()" title="지금 동기화 (드라이브 최신화)" class="hidden items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 text-slate-700 text-[11px] font-bold shadow-sm transition cursor-pointer whitespace-nowrap">
-              <span id="syncBtnDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-              <svg id="syncBtnIcon" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <button id="syncNowBtn" onclick="window.handleManualSync && window.handleManualSync()" title="지금 동기화 (드라이브 최신화)" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 text-slate-700 text-[11px] font-bold shadow-sm transition cursor-pointer whitespace-nowrap">
+              <span id="syncBtnDot" class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
+              <svg id="syncBtnIcon" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="23 4 23 10 17 10"></polyline>
                 <polyline points="1 20 1 14 7 14"></polyline>
                 <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
               </svg>
-              <span class="hidden sm:inline">동기화</span>
+              <span id="syncBtnText" class="hidden sm:inline">동기화</span>
             </button>
             <button id="themeToggleBtn" onclick="toggleTheme()" title="다크 모드 전환" aria-label="테마 전환" class="w-8 h-8 inline-flex items-center justify-center rounded-xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 text-slate-600 shadow-sm transition cursor-pointer shrink-0"></button>
             <button id="settingsBtn" onclick="openSettingsModal()" title="복무·근무 설정" aria-label="복무 및 근무 설정" class="w-8 h-8 inline-flex items-center justify-center rounded-xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 text-slate-600 shadow-sm transition cursor-pointer shrink-0">
@@ -163,31 +165,31 @@
               </svg>
               <span class="hidden sm:inline">Google </span>로그인
             </button>
-            <div id="userProfileBox" class="hidden items-center gap-1.5 bg-blue-50 border border-blue-200 rounded-xl pl-1.5 pr-2 py-1">
-              <img id="userAvatar" src="" alt="" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full border border-white object-cover hidden" />
+            <div id="userProfileBox" class="hidden items-center gap-1.5 bg-blue-50 border border-blue-200 rounded-xl pl-1.5 pr-2 py-1 shrink-0">
+              <img id="userAvatar" src="" alt="" onclick="window.handleSwitchGoogleAccount && window.handleSwitchGoogleAccount()" title="클릭하여 다른 Google 계정으로 전환" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full border border-white object-cover hidden shrink-0 cursor-pointer hover:opacity-80" />
               <div class="text-left leading-tight">
-                <div id="userNameText" class="hidden sm:block text-[11px] font-bold text-slate-900 max-w-[90px] truncate">사용자</div>
-                <button onclick="window.handleGoogleLogout && window.handleGoogleLogout()" class="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer whitespace-nowrap">로그아웃</button>
+                <button type="button" id="userNameText" onclick="window.handleSwitchGoogleAccount && window.handleSwitchGoogleAccount()" title="클릭하여 다른 Google 계정으로 전환" class="hidden sm:block text-[11px] font-bold text-slate-900 max-w-[76px] truncate hover:text-blue-700 cursor-pointer">사용자</button>
+                <button type="button" onclick="window.handleGoogleLogout && window.handleGoogleLogout()" class="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer whitespace-nowrap">로그아웃</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- 탭 내비게이션 -->
-        <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 w-full xl:w-auto shrink-0 xl:order-2">
-          <button onclick="switchTab('calendar')" id="tabBtn-calendar" class="flex-1 xl:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
+        <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 w-full lg:w-auto shrink-0 lg:order-2">
+          <button onclick="switchTab('calendar')" id="tabBtn-calendar" class="flex-1 lg:flex-none px-1.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-xs xl:text-sm font-bold transition cursor-pointer whitespace-nowrap">
             달력
           </button>
-          <button onclick="switchTab('manage')" id="tabBtn-manage" class="flex-1 xl:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
-            <span class="sm:hidden">자원</span><span class="hidden sm:inline">성과제·연가·포상 관리</span>
+          <button onclick="switchTab('manage')" id="tabBtn-manage" class="flex-1 lg:flex-none px-1.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-xs xl:text-sm font-bold transition cursor-pointer whitespace-nowrap">
+            <span class="sm:hidden">자원</span><span class="hidden sm:inline">성과제·연가·포상</span>
           </button>
-          <button onclick="switchTab('bus')" id="tabBtn-bus" class="flex-1 xl:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
+          <button onclick="switchTab('bus')" id="tabBtn-bus" class="flex-1 lg:flex-none px-1.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-xs xl:text-sm font-bold transition cursor-pointer whitespace-nowrap">
             <span class="sm:hidden">버스</span><span class="hidden sm:inline">순환버스</span>
           </button>
-          <button onclick="switchTab('nasaka')" id="tabBtn-nasaka" class="flex-1 xl:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
+          <button onclick="switchTab('nasaka')" id="tabBtn-nasaka" class="flex-1 lg:flex-none px-1.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-xs xl:text-sm font-bold transition cursor-pointer whitespace-nowrap">
             나사카
           </button>
-          <button onclick="switchTab('backup')" id="tabBtn-backup" class="flex-1 xl:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-sm font-bold transition cursor-pointer whitespace-nowrap">
+          <button onclick="switchTab('backup')" id="tabBtn-backup" class="flex-1 lg:flex-none px-1.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-xs xl:text-sm font-bold transition cursor-pointer whitespace-nowrap">
             <span class="sm:hidden">백업</span><span class="hidden sm:inline">목록·백업</span>
           </button>
         </nav>
@@ -211,17 +213,18 @@
       <div class="flex flex-wrap items-center justify-between gap-2 px-1 sm:px-0">
         <div class="flex items-center gap-1.5 sm:gap-2">
           <button id="prevMonthBtn" onclick="changeMonth(-1)" class="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 font-bold cursor-pointer">◀</button>
-          <h2 id="currentMonthLabel" class="text-base sm:text-lg font-extrabold text-slate-900 min-w-[96px] text-center">2026년 12월</h2>
+          <h2 id="currentMonthLabel" class="text-base sm:text-lg font-extrabold text-slate-900 min-w-[96px] text-center">2027년 1월</h2>
           <button id="nextMonthBtn" onclick="changeMonth(1)" class="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 font-bold cursor-pointer">▶</button>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2">
+          <span id="todayShiftChip" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-600 whitespace-nowrap"></span>
           <select id="quickMonthJump" onchange="jumpToMonth(this.value)" class="px-2.5 py-2 sm:py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
           <button onclick="goToday()" class="px-3 py-2 sm:py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold cursor-pointer whitespace-nowrap">오늘</button>
         </div>
       </div>
 
-      <!-- 범례 (모바일 1줄 가로 스크롤) -->
-      <div class="flex items-center gap-1.5 text-[11px] font-semibold overflow-x-auto no-scrollbar px-1 sm:px-0 pb-0.5 sm:flex-wrap">
+      <!-- 범례 (모바일도 잘림 없이 깔끔히 줄바꿈) -->
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold px-1 sm:px-0">
         <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white shrink-0">성과제</span>
         <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white shrink-0">연가</span>
         <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white shrink-0">포상</span>
@@ -733,10 +736,19 @@
     <div class="modal-panel bg-white rounded-t-3xl sm:rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[88vh] overflow-y-auto p-5 pb-7 sm:pb-5 space-y-4">
       <div class="flex items-start justify-between">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">복무 · 근무 설정</h3>
+          <h3 class="text-base font-extrabold text-slate-900">복무 · 근무 · 계정 설정</h3>
           <p class="text-xs text-slate-500 mt-0.5">입대일·전역일·근무 기준일·성과제 시작일·진급일을 수정할 수 있습니다.</p>
         </div>
         <button onclick="closeModal('settingsModal')" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Google 계정 / 계정별 동기화 상태 -->
+      <div id="settingsAccountBox" class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 flex items-center justify-between gap-2.5">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-slate-800 truncate">로컬 모드 (비로그인)</div>
+          <div class="text-[11px] text-slate-500 truncate">Google 계정으로 로그인하면 계정별로 데이터가 분리·동기화됩니다.</div>
+        </div>
+        <button type="button" onclick="window.handleGoogleLogin && window.handleGoogleLogin()" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0">Google 로그인</button>
       </div>
 
       <div class="space-y-3">
@@ -833,6 +845,10 @@
 
   <script>
     const STORAGE_KEY = 'rokaf_daegu_leave_calendar_v2';
+    const GUEST_STORAGE_KEY = 'rokaf_daegu_leave_calendar_v2__guest';
+    const LEGACY_OWNER_KEY = 'rokaf_daegu_leave_calendar_owner_v1';
+    const LAST_ACCOUNT_UID_KEY = 'rokaf_google_last_uid_v1';
+    const LOCAL_USER_META_KEY = 'rokaf_google_user_profile_v1';
     const THEME_KEY = 'rokaf_theme_v1';
     const CYCLE = ['주', '야1', '야2', '비1', '비2'];
     const SEONG_CYCLE_DAYS = 42; // 6주
@@ -932,16 +948,159 @@
       };
     }
 
-    function loadData() {
+    function getUserStorageKey(uid) {
+      return `${STORAGE_KEY}__user_${uid}`;
+    }
+
+    function getInitialStoredUid() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createDefaultData();
-        return normalizeData(JSON.parse(raw));
+        const raw = localStorage.getItem(LOCAL_USER_META_KEY);
+        if (!raw) return null;
+        const u = JSON.parse(raw);
+        if (u && u.uid && !u.isAnonymous) return String(u.uid);
+      } catch (e) {}
+      return null;
+    }
+
+    function hasMeaningfulUserData(obj) {
+      if (!obj || typeof obj !== 'object') return false;
+      if (obj.events && Object.keys(obj.events).length > 0) return true;
+      if (Array.isArray(obj.meritLogs) && obj.meritLogs.length > 0) return true;
+      if (Array.isArray(obj.mileageLogs) && obj.mileageLogs.length > 0) return true;
+      if (Array.isArray(obj.rewards) && obj.rewards.length > 0) return true;
+      if (Array.isArray(obj.ddays) && obj.ddays.length > 0) return true;
+      if (Array.isArray(obj.nasakaLedger) && obj.nasakaLedger.length > 0) return true;
+      if (obj.nasakaMonthlyTotals && Object.keys(obj.nasakaMonthlyTotals).length > 0) return true;
+      if (obj.settings?.nasakaBudgetCustomized) return true;
+      const p = obj.settings?.profile;
+      if (p) {
+        for (const k of Object.keys(DEFAULT_PROFILE)) {
+          if (p[k] !== undefined && String(p[k]) !== String(DEFAULT_PROFILE[k])) return true;
+        }
+      }
+      return false;
+    }
+
+    let activeStorageUid = getInitialStoredUid();
+
+    function getActiveStorageKey() {
+      if (activeStorageUid) return getUserStorageKey(activeStorageUid);
+      try {
+        if (localStorage.getItem(LEGACY_OWNER_KEY)) return GUEST_STORAGE_KEY;
+      } catch (e) {}
+      return STORAGE_KEY;
+    }
+
+    function persistCurrentDataLocal() {
+      try {
+        localStorage.setItem(getActiveStorageKey(), JSON.stringify(data));
+      } catch (e) {
+        console.error('Failed to persist local data:', e);
+      }
+    }
+
+    function loadDataForUid(uid) {
+      try {
+        if (uid) {
+          const userKey = getUserStorageKey(uid);
+          const rawUser = localStorage.getItem(userKey);
+          if (rawUser) return normalizeData(JSON.parse(rawUser));
+
+          // 기존 단일 키(STORAGE_KEY)에서 첫 마이그레이션: 아직 소유 계정이 없고 이전 다른 계정 기록도 없을 때만 이관
+          const legacyOwner = localStorage.getItem(LEGACY_OWNER_KEY);
+          const lastUid = localStorage.getItem(LAST_ACCOUNT_UID_KEY);
+          if (!legacyOwner && (!lastUid || lastUid === uid)) {
+            const rawLegacy = localStorage.getItem(STORAGE_KEY);
+            if (rawLegacy) {
+              const migrated = normalizeData(JSON.parse(rawLegacy));
+              localStorage.setItem(userKey, JSON.stringify(migrated));
+              localStorage.setItem(LEGACY_OWNER_KEY, uid);
+              localStorage.setItem(LAST_ACCOUNT_UID_KEY, uid);
+              return migrated;
+            }
+          }
+          return createDefaultData();
+        }
+        const guestKey = localStorage.getItem(LEGACY_OWNER_KEY) ? GUEST_STORAGE_KEY : STORAGE_KEY;
+        const rawGuest = localStorage.getItem(guestKey);
+        if (!rawGuest) return createDefaultData();
+        return normalizeData(JSON.parse(rawGuest));
       } catch (e) {
         console.error('Failed to load data:', e);
         return createDefaultData();
       }
     }
+
+    function loadData() {
+      return loadDataForUid(activeStorageUid);
+    }
+
+    function ensureCalendarInBounds() {
+      const { min, max } = getCalendarBounds();
+      const cur = viewYear * 12 + viewMonth;
+      const minVal = min.y * 12 + min.m;
+      const maxVal = max.y * 12 + max.m;
+      if (cur < minVal) { viewYear = min.y; viewMonth = min.m; }
+      else if (cur > maxVal) { viewYear = max.y; viewMonth = max.m; }
+    }
+
+    window.applyRemoteAccountData = function (remoteObj) {
+      data = normalizeData(remoteObj);
+      undoSnapshot = null;
+      editingNasakaId = null;
+      persistCurrentDataLocal();
+      ensureCalendarInBounds();
+      renderAll();
+    };
+
+    window.switchAccountStorage = function (nextUid, { carryGuestIfEmpty = false } = {}) {
+      const targetUid = nextUid ? String(nextUid) : null;
+      if (targetUid === activeStorageUid) {
+        return { switched: false, prevUid: activeStorageUid, nextUid: targetUid, hasLocalData: hasMeaningfulUserData(data) };
+      }
+      const prevUid = activeStorageUid;
+      const prevGuestData = !prevUid ? data : null;
+
+      undoSnapshot = null;
+      editingNasakaId = null;
+      ['eventModal', 'settingsModal', 'resetModal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) closeModal(id);
+      });
+
+      activeStorageUid = targetUid;
+
+      if (targetUid) {
+        let hasUserCache = false;
+        let lastUid = null;
+        try {
+          hasUserCache = Boolean(localStorage.getItem(getUserStorageKey(targetUid)));
+          lastUid = localStorage.getItem(LAST_ACCOUNT_UID_KEY);
+        } catch (e) {}
+
+        if (hasUserCache) {
+          data = loadDataForUid(targetUid);
+        } else if (carryGuestIfEmpty && !prevUid && (!lastUid || lastUid === targetUid) && prevGuestData && hasMeaningfulUserData(prevGuestData)) {
+          data = normalizeData(prevGuestData);
+          try {
+            if (!localStorage.getItem(LEGACY_OWNER_KEY) && localStorage.getItem(STORAGE_KEY)) {
+              localStorage.setItem(LEGACY_OWNER_KEY, targetUid);
+            }
+          } catch (e) {}
+          persistCurrentDataLocal();
+        } else {
+          // 다른 계정으로 전환하거나 이전 계정 기록이 있는 브라우저에서 새 계정 로그인 시 빈 상태로 초기화 (데이터 오염 차단)
+          data = createDefaultData();
+        }
+        try { localStorage.setItem(LAST_ACCOUNT_UID_KEY, targetUid); } catch (e) {}
+      } else {
+        data = loadDataForUid(null);
+      }
+
+      ensureCalendarInBounds();
+      renderAll();
+      return { switched: true, prevUid, nextUid: targetUid, hasLocalData: hasMeaningfulUserData(data) };
+    };
 
     function getProfile() {
       return { ...DEFAULT_PROFILE, ...(data.settings?.profile || {}) };
@@ -1611,16 +1770,16 @@
                 <span class="font-extrabold text-slate-800">월별 실지출 추이 (막대 클릭 시 상세 이동)</span>
                 ${budget > 0 ? `<span class="text-[11px] text-slate-500">예산 기준 <strong class="font-mono">${fmtWon(budget)}</strong> (초과 시 붉은색)</span>` : ''}
               </div>
-              <div class="flex items-end gap-2.5 h-36 pt-4 overflow-x-auto">
+              <div class="flex items-end gap-3 pt-2 overflow-x-auto pb-1">
                 ${chronoMonths.map(ym => {
                   const b = monthBuckets[ym];
-                  const pct = Math.max(5, Math.round((b.finalTotal / maxVal) * 100));
+                  const pct = Math.max(6, Math.round((b.finalTotal / maxVal) * 100));
                   const isOver = budget > 0 && b.finalTotal > budget;
                   const shortAmt = b.finalTotal >= 10000 ? `${(b.finalTotal / 10000).toFixed(1)}만` : `${Math.round(b.finalTotal / 1000)}천`;
                   return `
-                    <button onclick="jumpToNasakaMonth('${esc(ym)}')" title="${esc(ym)}: 최종 ${fmtWon(b.finalTotal)}" class="flex-1 min-w-[44px] max-w-[64px] h-full flex flex-col items-center justify-end gap-1 cursor-pointer group">
+                    <button onclick="jumpToNasakaMonth('${esc(ym)}')" title="${esc(ym)}: 최종 ${fmtWon(b.finalTotal)}" class="flex-1 min-w-[46px] max-w-[68px] flex flex-col items-center gap-1.5 cursor-pointer group">
                       <span class="text-[10px] font-mono font-bold text-slate-600">${shortAmt}</span>
-                      <div class="w-7 flex-1 flex items-end">
+                      <div class="w-8 h-24 rounded-md bg-slate-200/60 flex items-end overflow-hidden">
                         <div class="w-full rounded-t-md ${isOver ? 'bg-rose-500' : 'bg-blue-600'} group-hover:opacity-80 transition-all" style="height:${pct}%"></div>
                       </div>
                       <span class="text-[10px] font-mono font-bold text-slate-500">${esc(ym.slice(2))}</span>
@@ -2218,70 +2377,114 @@
       }).join('');
 
       const totalLeaveDays = st.totalAnnualRemain + st.rewardRemain + (st.remain3 * 3) + st.remain1;
+      const todayShift = getShift(todayStr);
 
       const leaveCardHtml = nextLeave
         ? `
-          <div class="mt-1.5 text-xl sm:text-2xl font-extrabold text-indigo-600 leading-tight">${nextLeave.isOngoing ? '휴가 중!' : `D-${nextLeave.dDay}`}</div>
-          <div class="mt-1 text-xs font-semibold text-slate-700 truncate">${nextLeave.start === nextLeave.end ? nextLeave.start : `${nextLeave.start.slice(5)} ~ ${nextLeave.end.slice(5)}`} (${nextLeave.days}일)</div>
-          <div class="mt-0.5 text-[11px] text-slate-500 truncate">${esc(nextLeave.typeText)}${nextLeave.note ? ` · ${esc(nextLeave.note)}` : ''}</div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500 truncate">✈️ 가장 가까운 휴가</div>
+            <div class="mt-1.5 text-xl sm:text-2xl font-extrabold text-indigo-600 leading-tight">${nextLeave.isOngoing ? '휴가 중!' : `D-${nextLeave.dDay}`}</div>
+            <div class="mt-1 text-xs font-semibold text-slate-700 truncate">${nextLeave.start === nextLeave.end ? nextLeave.start : `${nextLeave.start.slice(5)} ~ ${nextLeave.end.slice(5)}`} (${nextLeave.days}일)</div>
+            <div class="mt-0.5 text-[11px] text-slate-500 truncate">${esc(nextLeave.typeText)}${nextLeave.note ? ` · ${esc(nextLeave.note)}` : ''}</div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400 font-medium">출발 근무 <strong class="${SHIFT_STYLE[getShift(nextLeave.start)]}">${getShift(nextLeave.start)}</strong></span>
+            <button onclick="jumpToMonth('${nextLeave.start.slice(0, 7)}'); switchTab('calendar');" class="text-blue-600 hover:underline font-bold cursor-pointer">달력 보기</button>
+          </div>
         `
         : `
-          <div class="mt-1.5 text-xl sm:text-2xl font-extrabold text-slate-400 leading-tight">예정 없음</div>
-          <div class="mt-1 text-xs text-slate-400 truncate">달력에서 휴가를 등록해 보세요</div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500 truncate">✈️ 가장 가까운 휴가</div>
+            <div class="mt-1.5 text-xl sm:text-2xl font-extrabold text-slate-400 leading-tight">예정 없음</div>
+            <div class="mt-1 text-xs text-slate-400 truncate">달력에서 휴가를 등록해 보세요</div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+            <span class="text-slate-500 truncate">${esc(nextSeong.shortText || nextSeong.label)}</span>
+            <button onclick="openEventModal('${todayStr}')" class="text-blue-600 hover:underline font-bold cursor-pointer shrink-0 ml-1">＋ 등록</button>
+          </div>
         `;
 
       const outingCardHtml = nextOuting
         ? `
-          <div class="mt-1.5 text-xl sm:text-2xl font-extrabold text-purple-600 leading-tight">${nextOuting.dDay === 0 ? 'D-Day!' : `D-${nextOuting.dDay}`}</div>
-          <div class="mt-1 text-xs font-semibold text-slate-700 truncate">${esc(nextOuting.date)} (${esc(nextOuting.shift)})</div>
-          <div class="mt-0.5 text-[11px] text-slate-500 truncate">${esc(nextOuting.label)}${nextOuting.note ? ` · ${esc(nextOuting.note)}` : ''}</div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500 truncate">🚪 가장 가까운 외출</div>
+            <div class="mt-1.5 text-xl sm:text-2xl font-extrabold text-purple-600 leading-tight">${nextOuting.dDay === 0 ? 'D-Day!' : `D-${nextOuting.dDay}`}</div>
+            <div class="mt-1 text-xs font-semibold text-slate-700 truncate">${esc(nextOuting.date)} (${esc(nextOuting.shift)})</div>
+            <div class="mt-0.5 text-[11px] text-slate-500 truncate">${esc(nextOuting.label)}${nextOuting.note ? ` · ${esc(nextOuting.note)}` : ''}</div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400 font-medium">오늘 <strong class="${SHIFT_STYLE[todayShift]}">${todayShift}</strong></span>
+            <button onclick="jumpToMonth('${nextOuting.date.slice(0, 7)}'); switchTab('calendar');" class="text-blue-600 hover:underline font-bold cursor-pointer">달력 보기</button>
+          </div>
         `
         : `
-          <div class="mt-1.5 text-xl sm:text-2xl font-extrabold text-slate-400 leading-tight">예정 없음</div>
-          <div class="mt-1 text-xs text-slate-400 truncate">달력에서 외출을 등록해 보세요</div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500 truncate">🚪 가장 가까운 외출</div>
+            <div class="mt-1.5 text-xl sm:text-2xl font-extrabold text-slate-400 leading-tight">예정 없음</div>
+            <div class="mt-1 text-xs text-slate-400 truncate">달력에서 외출을 등록해 보세요</div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+            <span class="text-slate-500 font-medium">오늘 근무 <strong class="${SHIFT_STYLE[todayShift]}">${todayShift}</strong></span>
+            <button onclick="openEventModal('${todayStr}')" class="text-blue-600 hover:underline font-bold cursor-pointer shrink-0 ml-1">＋ 등록</button>
+          </div>
         `;
 
       document.getElementById('kpiCards').innerHTML = `
-        <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="flex items-center justify-between gap-1.5">
-            <span class="text-xs font-semibold text-slate-500 truncate">전역일 (${esc(p.dischargeDate)})</span>
-            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200 shrink-0">${esc(currentRank)}</span>
+        <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-xs font-semibold text-slate-500 truncate">전역일 (${esc(p.dischargeDate)})</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200 shrink-0">${esc(currentRank)}</span>
+            </div>
+            <div class="mt-1.5 flex items-baseline justify-between gap-1">
+              <span class="text-2xl font-extrabold text-slate-900 leading-tight">${dLabel}</span>
+              <span class="text-sm font-mono font-extrabold text-blue-600">${servicePct}%</span>
+            </div>
+            <div class="mt-2 w-full h-2 sm:h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 transition-all" style="width:${servicePctNum.toFixed(1)}%"></div>
+            </div>
+            <div class="mt-1.5 text-xs sm:text-[11px] font-semibold text-slate-500 truncate">${esc(nextPromoText)}</div>
           </div>
-          <div class="mt-1.5 flex items-baseline justify-between gap-1">
-            <span class="text-2xl font-extrabold text-slate-900 leading-tight">${dLabel}</span>
-            <span class="text-sm font-mono font-extrabold text-blue-600">${servicePct}%</span>
-          </div>
-          <div class="mt-2 w-full h-2 sm:h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 transition-all" style="width:${servicePctNum.toFixed(1)}%"></div>
-          </div>
-          <div class="mt-1.5 text-xs sm:text-[11px] font-semibold text-slate-500 truncate">${esc(nextPromoText)}</div>
           <div class="mt-2.5 pt-2.5 border-t border-slate-100 grid grid-cols-4 lg:grid-cols-2 gap-1.5 sm:gap-1">
             ${milestoneChipsHtml}
           </div>
         </div>
 
-        <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-slate-500">남은 휴가 통합 (연가·성과·포상)</span>
-            ${st.expiringSoon > 0
-              ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">포상 임박 ${st.expiringSoon}</span>`
-              : `<span class="text-xs font-bold text-indigo-600 lg:hidden">가점 ${st.meritBalance}점</span>`}
+        <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-500 truncate">남은 휴가 통합</span>
+              ${st.expiringSoon > 0
+                ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">포상 임박 ${st.expiringSoon}</span>`
+                : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">가점 ${st.meritBalance}점</span>`}
+            </div>
+            <div class="mt-1.5 flex items-baseline justify-between gap-1">
+              <div class="text-2xl font-extrabold text-sky-600 leading-tight">총 ${totalLeaveDays}일</div>
+              <button onclick="switchTab('manage')" class="text-[11px] font-bold text-slate-400 hover:text-blue-600 cursor-pointer shrink-0">상세 ▸</button>
+            </div>
+            <div class="mt-1 text-[11px] font-semibold text-indigo-600 truncate">${esc(nextSeong.shortText || nextSeong.label)}</div>
           </div>
-          <div class="mt-1.5 flex items-baseline justify-between lg:block">
-            <div class="text-2xl font-extrabold text-sky-600 leading-tight">총 ${totalLeaveDays}일</div>
-            <div class="text-xs font-semibold text-indigo-600 lg:hidden">${esc(nextSeong.shortText || nextSeong.label)}</div>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-100 grid grid-cols-3 gap-1.5">
+            <div class="px-2 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-center">
+              <div class="text-[10px] font-semibold text-sky-700">연가</div>
+              <div class="font-mono text-xs font-extrabold text-sky-800">${st.totalAnnualRemain}일</div>
+            </div>
+            <div class="px-2 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-center">
+              <div class="text-[10px] font-semibold text-indigo-700">성과제</div>
+              <div class="font-mono text-xs font-extrabold text-indigo-800">${st.remain3}회${st.remain1 ? '+1' : ''}</div>
+            </div>
+            <div class="px-2 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-center">
+              <div class="text-[10px] font-semibold text-emerald-700">포상</div>
+              <div class="font-mono text-xs font-extrabold text-emerald-800">${st.rewardRemain}일</div>
+            </div>
           </div>
-          <div class="mt-1.5 text-xs text-slate-700 font-medium">연가 ${st.totalAnnualRemain}일 · 성과 ${st.remain3}회${st.remain1 ? '+1일' : ''} · 포상 ${st.rewardRemain}일</div>
-          <div class="hidden lg:block mt-0.5 text-[11px] font-semibold text-indigo-600 truncate">${esc(nextSeong.shortText || nextSeong.label)} · 가점 ${st.meritBalance}점</div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
-          <div class="text-xs font-semibold text-slate-500 truncate">✈️ 가장 가까운 휴가</div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm flex flex-col justify-between">
           ${leaveCardHtml}
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
-          <div class="text-xs font-semibold text-slate-500 truncate">🚪 가장 가까운 외출</div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm flex flex-col justify-between">
           ${outingCardHtml}
         </div>
       `;
@@ -2477,6 +2680,11 @@
       const firstDay = new Date(viewYear, viewMonth - 1, 1).getDay();
       const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
       const todayStr = getTodayStr();
+      const todayChip = document.getElementById('todayShiftChip');
+      if (todayChip) {
+        const ts = getShift(todayStr);
+        todayChip.innerHTML = `<span class="text-slate-400 font-semibold">오늘</span><span class="${SHIFT_STYLE[ts]}">${ts}</span>`;
+      }
       const genMap = getSeongGenMap();
       const milestoneMap = {};
       getDischargeMilestones().forEach(ms => {
@@ -2541,15 +2749,15 @@
         html += `
           <button onclick="openEventModal('${dStr}')" title="${esc(dStr)} (${esc(shift)})${ev?.note ? ' - ' + esc(ev.note) : ''}" class="min-h-[76px] sm:min-h-[96px] p-1 sm:p-1.5 rounded-xl border ${bgClass} ${connCls} flex flex-col justify-between text-left transition active:scale-[0.98] cursor-pointer overflow-hidden">
             <div class="flex items-center justify-between w-full leading-none gap-0.5">
-              <span class="text-[13px] sm:text-sm font-extrabold ${isDischarge ? 'text-white' : numColor}">${day}</span>
-              <span class="text-[10px] sm:text-[11px] ${isDischarge ? 'text-slate-300' : SHIFT_STYLE[shift]}">${shift}</span>
+              <span class="text-[12px] sm:text-sm font-extrabold leading-none ${isDischarge ? 'text-white' : numColor}">${day}</span>
+              <span class="text-[9.5px] sm:text-[11px] whitespace-nowrap shrink-0 ${isDischarge ? 'text-slate-300' : SHIFT_STYLE[shift]}">${shift}</span>
             </div>
 
             <div class="w-full space-y-0.5 mt-1">
               ${holidayName && !isDischarge ? `<div class="text-[10px] leading-tight font-bold text-rose-600 truncate">${esc(holidayName)}</div>` : ''}
-              ${dayMilestones.length && !isDischarge ? `<div class="text-[10px] leading-tight font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded px-1 py-0.5 text-center truncate">🎯${esc(dayMilestones[0])}</div>` : ''}
-              ${dayDDays.length ? `<div class="text-[10px] leading-tight font-bold text-blue-800 bg-blue-100 border border-blue-200 rounded px-1 py-0.5 text-center truncate">📌${esc(dayDDays[0])}${dayDDays.length > 1 ? ` +${dayDDays.length - 1}` : ''}</div>` : ''}
-              ${gen ? `<div class="text-[10px] leading-tight font-bold text-yellow-800 bg-yellow-100 border border-yellow-300 rounded px-1 py-0.5 text-center truncate"><span class="sm:hidden">✨#${gen.cycle}</span><span class="hidden sm:inline">✨성과제 #${gen.cycle}</span></div>` : ''}
+              ${dayMilestones.length && !isDischarge ? `<div class="text-[10px] leading-tight font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded px-0.5 sm:px-1 py-0.5 text-center truncate">🎯${esc(dayMilestones[0])}</div>` : ''}
+              ${dayDDays.length ? `<div class="text-[10px] leading-tight font-bold text-blue-800 bg-blue-100 border border-blue-200 rounded px-0.5 sm:px-1 py-0.5 text-center truncate">📌${esc(dayDDays[0])}${dayDDays.length > 1 ? ` +${dayDDays.length - 1}` : ''}</div>` : ''}
+              ${gen ? `<div class="text-[9.5px] sm:text-[10px] leading-tight font-bold text-yellow-800 bg-yellow-100 border border-yellow-300 rounded px-0.5 sm:px-1 py-0.5 text-center truncate"><span class="sm:hidden">✨#${gen.cycle}</span><span class="hidden sm:inline">✨성과제 #${gen.cycle}</span></div>` : ''}
               ${isDischarge ? `<div class="text-[10px] sm:text-xs leading-tight font-bold text-slate-950 bg-yellow-400 rounded px-1 py-0.5 text-center truncate">전역</div>` : ''}
               ${ev && !isDischarge ? `
                 <div class="relative text-[10.5px] sm:text-[11px] leading-tight font-bold rounded px-0.5 sm:px-1 py-0.5 text-center truncate ${meta.badge}">
@@ -2792,10 +3000,10 @@
         const btn = document.getElementById(`tabBtn-${t}`);
         const view = document.getElementById(`view-${t}`);
         if (t === activeTab) {
-          btn.className = 'flex-1 xl:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-sm font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer whitespace-nowrap';
+          btn.className = 'flex-1 lg:flex-none px-1.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-xs xl:text-sm font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer whitespace-nowrap';
           view.classList.remove('hidden');
         } else {
-          btn.className = 'flex-1 xl:flex-none px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap';
+          btn.className = 'flex-1 lg:flex-none px-1.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-xs xl:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap';
           view.classList.add('hidden');
         }
       });
@@ -3066,11 +3274,7 @@
 
     function saveData() {
       data.updatedAt = Date.now();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch (e) {
-        console.error('Failed to save data:', e);
-      }
+      persistCurrentDataLocal();
       if (typeof window.syncToCloud === 'function') {
         window.syncToCloud(data);
       }
@@ -3477,6 +3681,7 @@
     const LOCAL_USER_KEY = 'rokaf_google_user_profile_v1';
     const DRIVE_TOKEN_KEY = 'rokaf_google_drive_token_v1';
     const DRIVE_TOKEN_EXP_KEY = 'rokaf_google_drive_token_exp_v1';
+    const OAUTH_CLIENT_META_KEY = 'rokaf_google_oauth_client_v1';
     const DRIVE_FILE_NAME = 'rokaf_leave_data.json';
     // GitHub Pages 등 외부 배포 시 Firebase 콘솔에서 발급받은 설정값을 아래에 붙여넣으세요.
     const MANUAL_FIREBASE_CONFIG = {
@@ -3515,10 +3720,39 @@
       } catch (e) {}
     }
 
+    async function flushPendingCloudWrite() {
+      if (!hasPendingCloudWrite) return;
+      clearTimeout(syncTimeout);
+      syncTimeout = null;
+      try {
+        if (db && currentUser) {
+          const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'leave_calendar', 'main');
+          await setDoc(docRef, {
+            payload: JSON.stringify(data),
+            updatedAt: new Date().toISOString()
+          });
+          hasPendingCloudWrite = false;
+        } else if (isDriveTokenValid()) {
+          await saveToGoogleDrive(driveAccessToken, data);
+        }
+      } catch (err) {
+        console.error('Flush cloud write failed:', err);
+      }
+    }
+
+    let lastSyncState = 'local';
+    let lastSyncText = '로컬 모드';
+
     function setSyncStatus(state, text) {
+      lastSyncState = state;
+      lastSyncText = text;
       const badge = document.getElementById('syncStatusBadge');
+      const syncBtn = document.getElementById('syncNowBtn');
       const dotEl = document.getElementById('syncBtnDot');
       const iconEl = document.getElementById('syncBtnIcon');
+      const textEl = document.getElementById('syncBtnText');
+      const isSignedIn = Boolean(currentUser && !currentUser.isAnonymous);
+
       const styles = {
         local: 'bg-slate-100 text-slate-600 border-slate-200',
         syncing: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -3531,15 +3765,63 @@
         synced: 'bg-emerald-500',
         error: 'bg-rose-500'
       };
+      const shortLabel = {
+        local: '동기화',
+        syncing: '동기화 중',
+        synced: '동기화됨',
+        error: '재연결'
+      };
+
       if (badge) {
-        badge.className = `hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap ${styles[state] || styles.local}`;
+        badge.className = isSignedIn
+          ? 'hidden'
+          : `hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap ${styles[state] || styles.local}`;
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot[state] || dot.local}"></span>${esc(text)}`;
       }
+      if (syncBtn) {
+        syncBtn.title = `${text} (클릭하여 지금 동기화)`;
+      }
       if (dotEl) {
-        dotEl.className = `w-1.5 h-1.5 rounded-full ${dot[state] || dot.local}`;
+        dotEl.className = `w-1.5 h-1.5 rounded-full shrink-0 ${dot[state] || dot.local}`;
       }
       if (iconEl) {
         iconEl.classList.toggle('animate-spin', state === 'syncing');
+      }
+      if (textEl) {
+        textEl.textContent = shortLabel[state] || '동기화';
+      }
+    }
+
+    function updateSettingsAccountBox(user) {
+      const box = document.getElementById('settingsAccountBox');
+      if (!box) return;
+      if (user && !user.isAnonymous) {
+        const displayName = esc(user.displayName || user.email || '사용자');
+        const email = esc(user.email || '');
+        const avatarHtml = user.photoURL
+          ? `<img src="${esc(user.photoURL)}" alt="" class="w-8 h-8 rounded-full border border-white object-cover shrink-0" />`
+          : `<div class="w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">${displayName.slice(0, 1)}</div>`;
+        box.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${avatarHtml}
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900 truncate">${displayName}</div>
+              <div class="text-[11px] text-slate-500 truncate">${email || '계정별 분리 저장 중'}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="window.handleSwitchGoogleAccount && window.handleSwitchGoogleAccount()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-blue-200 text-blue-700 text-[11px] font-bold cursor-pointer whitespace-nowrap">계정 전환</button>
+            <button type="button" onclick="window.handleGoogleLogout && window.handleGoogleLogout()" class="px-2 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-[11px] font-semibold cursor-pointer whitespace-nowrap">로그아웃</button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-800 truncate">로컬 모드 (비로그인)</div>
+            <div class="text-[11px] text-slate-500 truncate">Google 계정으로 로그인하면 계정별로 데이터가 분리·동기화됩니다.</div>
+          </div>
+          <button type="button" onclick="window.handleGoogleLogin && window.handleGoogleLogin()" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0">Google 로그인</button>
+        `;
       }
     }
 
@@ -3575,6 +3857,8 @@
           syncBtn.classList.remove('inline-flex');
         }
       }
+      updateSettingsAccountBox(user);
+      setSyncStatus(lastSyncState, lastSyncText);
     }
 
     async function findDriveFileId(token) {
@@ -3588,10 +3872,13 @@
       return json.files?.[0]?.id || null;
     }
 
-    async function loadFromGoogleDrive(token, { silent = false } = {}) {
+    async function loadFromGoogleDrive(token, { silent = false, preferRemote = false } = {}) {
+      const targetUid = currentUser?.uid ? String(currentUser.uid) : null;
       setSyncStatus('syncing', '드라이브 확인 중...');
       try {
-        driveFileId = await findDriveFileId(token);
+        const foundFileId = await findDriveFileId(token);
+        if ((currentUser?.uid ? String(currentUser.uid) : null) !== targetUid) return false;
+        driveFileId = foundFileId;
         if (!driveFileId) {
           await saveToGoogleDrive(token, data);
           if (!silent) showToast('구글 드라이브에 초기 데이터를 저장했습니다.');
@@ -3600,14 +3887,16 @@
         const res = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
           headers: { Authorization: `Bearer ${token}` }
         });
+        if ((currentUser?.uid ? String(currentUser.uid) : null) !== targetUid) return false;
         if (res.status === 401) throw new Error('UNAUTHORIZED');
         if (!res.ok) throw new Error('Drive file read failed');
         const remote = await res.json();
+        if ((currentUser?.uid ? String(currentUser.uid) : null) !== targetUid) return false;
 
         const localTs = Number(data.updatedAt || 0);
         const remoteTs = Number(remote.updatedAt || 0);
 
-        if (localTs > remoteTs) {
+        if (!preferRemote && localTs > remoteTs) {
           await saveToGoogleDrive(token, data);
           if (!silent) showToast('최신 수정 내역을 구글 드라이브에 반영했습니다!');
           return true;
@@ -3615,9 +3904,13 @@
 
         isRemoteUpdating = true;
         try {
-          data = normalizeData(remote);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
-          renderAll();
+          if (typeof window.applyRemoteAccountData === 'function') {
+            window.applyRemoteAccountData(remote);
+          } else {
+            data = normalizeData(remote);
+            persistCurrentDataLocal();
+            renderAll();
+          }
         } finally {
           isRemoteUpdating = false;
         }
@@ -3625,6 +3918,7 @@
         if (!silent) showToast('구글 드라이브에서 최신 데이터를 불러왔습니다!');
         return true;
       } catch (err) {
+        if ((currentUser?.uid ? String(currentUser.uid) : null) !== targetUid) return false;
         if (err.message === 'UNAUTHORIZED') {
           clearStoredDriveToken();
           setSyncStatus('error', '세션 만료 · 🔄 눌러 재연결');
@@ -3638,8 +3932,10 @@
     }
 
     async function saveToGoogleDrive(token, payloadObj) {
+      const targetUid = currentUser?.uid ? String(currentUser.uid) : null;
       const content = JSON.stringify(payloadObj);
       if (!driveFileId) driveFileId = await findDriveFileId(token);
+      if ((currentUser?.uid ? String(currentUser.uid) : null) !== targetUid) return;
       if (driveFileId) {
         const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`, {
           method: 'PATCH',
@@ -3661,8 +3957,10 @@
         if (res.status === 401) throw new Error('UNAUTHORIZED');
         if (!res.ok) throw new Error('Drive file create failed');
         const created = await res.json();
+        if ((currentUser?.uid ? String(currentUser.uid) : null) !== targetUid) return;
         driveFileId = created.id || null;
       }
+      if ((currentUser?.uid ? String(currentUser.uid) : null) !== targetUid) return;
       hasPendingCloudWrite = false;
       setSyncStatus('synced', 'Google Drive 동기화 완료');
     }
@@ -3679,9 +3977,13 @@
             try {
               const parsed = JSON.parse(remote.payload);
               isRemoteUpdating = true;
-              data = normalizeData(parsed);
-              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
-              renderAll();
+              if (typeof window.applyRemoteAccountData === 'function') {
+                window.applyRemoteAccountData(parsed);
+              } else {
+                data = normalizeData(parsed);
+                persistCurrentDataLocal();
+                renderAll();
+              }
             } catch (e) {
               console.error('Failed to parse remote payload:', e);
             } finally {
@@ -3700,12 +4002,14 @@
       if (isRemoteUpdating) return;
 
       if (db && currentUser) {
+        const targetUid = currentUser.uid;
         clearTimeout(syncTimeout);
         hasPendingCloudWrite = true;
         setSyncStatus('syncing', '저장 중...');
         syncTimeout = setTimeout(async () => {
+          if (!currentUser || currentUser.uid !== targetUid) return;
           try {
-            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'leave_calendar', 'main');
+            const docRef = doc(db, 'artifacts', appId, 'users', targetUid, 'leave_calendar', 'main');
             await setDoc(docRef, {
               payload: JSON.stringify(payloadObj),
               updatedAt: new Date().toISOString()
@@ -3721,13 +4025,17 @@
       }
 
       if (isDriveTokenValid()) {
+        const targetUid = currentUser?.uid ? String(currentUser.uid) : null;
+        const tokenSnapshot = driveAccessToken;
         clearTimeout(syncTimeout);
         hasPendingCloudWrite = true;
         setSyncStatus('syncing', '드라이브 저장 중...');
         syncTimeout = setTimeout(async () => {
+          if ((currentUser?.uid ? String(currentUser.uid) : null) !== targetUid) return;
           try {
-            await saveToGoogleDrive(driveAccessToken, payloadObj);
+            await saveToGoogleDrive(tokenSnapshot, payloadObj);
           } catch (err) {
+            if ((currentUser?.uid ? String(currentUser.uid) : null) !== targetUid) return;
             if (err.message === 'UNAUTHORIZED') {
               clearStoredDriveToken();
               setSyncStatus('error', '세션 만료 · 🔄 눌러 재연결');
@@ -3762,7 +4070,8 @@
       }
       if (!tokenClient && window.google?.accounts?.oauth2) initTokenClient();
       if (tokenClient) {
-        try { tokenClient.requestAccessToken({ prompt: '' }); }
+        const reqOpts = currentUser?.email ? { prompt: '', hint: currentUser.email } : { prompt: '' };
+        try { tokenClient.requestAccessToken(reqOpts); }
         catch (err) { tokenClient.requestAccessToken({ prompt: 'select_account' }); }
       } else {
         showToast('Google 로그인을 먼저 진행해 주세요.');
@@ -3781,9 +4090,11 @@
     window.addEventListener('focus', triggerAutoPullIfNeeded);
 
     window.handleGoogleLogin = async function () {
+      if (hasPendingCloudWrite) await flushPendingCloudWrite();
       if (auth) {
         try {
           const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
           await signInWithPopup(auth, provider);
           showToast('Google 계정으로 로그인되었습니다!');
           return;
@@ -3802,18 +4113,30 @@
       showToast('Google 로그인 모듈을 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
     };
 
+    window.handleSwitchGoogleAccount = async function () {
+      await window.handleGoogleLogin();
+    };
+
     window.handleGoogleLogout = async function () {
+      await flushPendingCloudWrite();
+      clearTimeout(syncTimeout);
+      syncTimeout = null;
+      hasPendingCloudWrite = false;
       if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
       if (auth) {
         try { await signOut(auth); } catch (err) { console.error('Firebase sign-out error:', err); }
       }
+      try { window.google?.accounts?.id?.disableAutoSelect?.(); } catch (e) {}
       currentUser = null;
       driveFileId = null;
       clearStoredDriveToken();
       try { localStorage.removeItem(LOCAL_USER_KEY); } catch (e) {}
+      if (typeof window.switchAccountStorage === 'function') {
+        window.switchAccountStorage(null);
+      }
       updateAuthUI(null);
       setSyncStatus('local', '로컬 모드');
-      showToast('로그아웃되었습니다.');
+      showToast('로그아웃되었습니다. (계정 데이터는 안전하게 분리 보관됨)');
     };
 
     function parseJwtPayload(token) {
@@ -3838,29 +4161,55 @@
         scope: 'openid profile email https://www.googleapis.com/auth/drive.appdata',
         callback: async (tokenResponse) => {
           if (!tokenResponse?.access_token) return;
-          driveAccessToken = tokenResponse.access_token;
+          const nextToken = tokenResponse.access_token;
           const expiresInSec = Number(tokenResponse.expires_in) || 3500;
-          driveTokenExp = Date.now() + Math.max(60, expiresInSec - 90) * 1000;
-          try {
-            localStorage.setItem(DRIVE_TOKEN_KEY, driveAccessToken);
-            localStorage.setItem(DRIVE_TOKEN_EXP_KEY, String(driveTokenExp));
-          } catch (e) {}
+          const nextTokenExp = Date.now() + Math.max(60, expiresInSec - 90) * 1000;
           try {
             const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-              headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+              headers: { Authorization: `Bearer ${nextToken}` }
             });
+            if (!res.ok) throw new Error('userinfo fetch failed');
             const info = await res.json();
+            const prevUid = currentUser?.uid ? String(currentUser.uid) : null;
+            const nextUid = String(info.sub);
+            const accountChanged = Boolean(prevUid && prevUid !== nextUid);
+
+            if (prevUid !== nextUid) {
+              clearTimeout(syncTimeout);
+              syncTimeout = null;
+              hasPendingCloudWrite = false;
+              driveFileId = null;
+            }
+
+            const switchResult = (typeof window.switchAccountStorage === 'function')
+              ? window.switchAccountStorage(nextUid, { carryGuestIfEmpty: !prevUid })
+              : { hasLocalData: false };
+
+            driveAccessToken = nextToken;
+            driveTokenExp = nextTokenExp;
             currentUser = {
-              uid: info.sub,
+              uid: nextUid,
               displayName: info.name || info.email,
               email: info.email,
               photoURL: info.picture,
               isAnonymous: false
             };
-            try { localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
+            try {
+              localStorage.setItem(DRIVE_TOKEN_KEY, driveAccessToken);
+              localStorage.setItem(DRIVE_TOKEN_EXP_KEY, String(driveTokenExp));
+              localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+            } catch (e) {}
+
             updateAuthUI(currentUser);
-            await loadFromGoogleDrive(driveAccessToken);
-            showToast(`${currentUser.displayName}님으로 로그인 & 드라이브 동기화 완료!`);
+            const ok = await loadFromGoogleDrive(driveAccessToken, {
+              silent: true,
+              preferRemote: !switchResult?.hasLocalData
+            });
+            if (ok) {
+              showToast(accountChanged
+                ? `${currentUser.displayName}님 계정으로 전환 & 드라이브 동기화 완료!`
+                : `${currentUser.displayName}님으로 로그인 & 드라이브 동기화 완료!`);
+            }
           } catch (err) {
             console.error('Google userinfo fetch error:', err);
             showToast('Google 프로필 정보를 가져오지 못했습니다.');
@@ -3896,8 +4245,20 @@
           }
           try {
             const payload = parseJwtPayload(response.credential);
+            const prevUid = currentUser?.uid ? String(currentUser.uid) : null;
+            const nextUid = String(payload.sub);
+            if (prevUid !== nextUid) {
+              clearTimeout(syncTimeout);
+              syncTimeout = null;
+              hasPendingCloudWrite = false;
+              driveFileId = null;
+              clearStoredDriveToken();
+              if (typeof window.switchAccountStorage === 'function') {
+                window.switchAccountStorage(nextUid, { carryGuestIfEmpty: !prevUid });
+              }
+            }
             currentUser = {
-              uid: payload.sub,
+              uid: nextUid,
               displayName: payload.name || payload.email,
               email: payload.email,
               photoURL: payload.picture,
@@ -3905,8 +4266,8 @@
             };
             try { localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser)); } catch (e) {}
             updateAuthUI(currentUser);
-            setSyncStatus('local', 'Google 로그인 (로컬 저장)');
-            showToast(`${currentUser.displayName}님으로 로그인되었습니다!`);
+            setSyncStatus('error', '🔄 눌러 드라이브 연결');
+            showToast(`${currentUser.displayName}님으로 로그인되었습니다! 🔄 눌러 드라이브를 연결하세요.`);
           } catch (err) { console.error('Google credential parse error:', err); }
         }
       });
@@ -3916,6 +4277,19 @@
     }
 
     async function initCloud() {
+      // OAuth Client ID 자체가 변경된 경우 이전 클라이언트의 토큰/세션을 자동 초기화
+      try {
+        const prevClientId = localStorage.getItem(OAUTH_CLIENT_META_KEY);
+        if (prevClientId && prevClientId !== GOOGLE_CLIENT_ID) {
+          clearStoredDriveToken();
+          localStorage.removeItem(LOCAL_USER_KEY);
+          if (typeof window.switchAccountStorage === 'function') {
+            window.switchAccountStorage(null);
+          }
+        }
+        localStorage.setItem(OAUTH_CLIENT_META_KEY, GOOGLE_CLIENT_ID);
+      } catch (e) {}
+
       initTokenClient();
 
       const hasEnvConfig = typeof __firebase_config !== 'undefined';
@@ -3928,6 +4302,9 @@
           const savedExp = Number(localStorage.getItem(DRIVE_TOKEN_EXP_KEY) || 0);
           if (savedUser) {
             currentUser = JSON.parse(savedUser);
+            if (currentUser?.uid && typeof window.switchAccountStorage === 'function') {
+              window.switchAccountStorage(String(currentUser.uid));
+            }
             updateAuthUI(currentUser);
             if (savedToken && (!savedExp || Date.now() < savedExp)) {
               driveAccessToken = savedToken;
@@ -3938,9 +4315,11 @@
               setSyncStatus('error', '🔄 눌러 드라이브 연결');
             }
           } else {
+            updateAuthUI(null);
             setSyncStatus('local', '로컬 모드');
           }
         } catch (e) {
+          updateAuthUI(null);
           setSyncStatus('local', '로컬 모드');
         }
         initGoogleOneTap();
@@ -3954,10 +4333,21 @@
         db = getFirestore(app);
 
         onAuthStateChanged(auth, (user) => {
+          const prevUid = currentUser?.uid ? String(currentUser.uid) : null;
           currentUser = user;
-          updateAuthUI(user);
-          if (user) {
+          if (user && !user.isAnonymous) {
+            if (typeof window.switchAccountStorage === 'function') {
+              window.switchAccountStorage(String(user.uid), { carryGuestIfEmpty: !prevUid });
+            }
+            updateAuthUI(user);
             subscribeUserData(user);
+          } else {
+            if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+            if (typeof window.switchAccountStorage === 'function') {
+              window.switchAccountStorage(null);
+            }
+            updateAuthUI(user);
+            if (user) subscribeUserData(user);
           }
         });
 
